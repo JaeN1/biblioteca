@@ -3,6 +3,7 @@ import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from
 import { getDatabase, ref, get } from 'firebase/database';
 import { firebaseConfig } from './firebase-config.js';
 import { GAMES } from './games.js';
+import { mountRooms } from './rooms.js';
 import './style.css';
 
 // Mismo proyecto de Firebase y mismo dominio que los juegos: la sesión iniciada aquí
@@ -11,6 +12,7 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getDatabase(app);
 const root = document.getElementById('app');
+let unmountRooms = null;
 
 const NAME_KEY = 'tri-name';
 const USER_DOMAIN = 'biblioteca.local';
@@ -93,8 +95,11 @@ function renderLibrary(user, memberName) {
           </div>
         </article>`).join('')}
       <article class="card game soon"><h2>Próximamente</h2><p>Más juegos de la asociación.</p></article>
-    </section>`;
+    </section>
+    <section id="rooms" class="rooms"></section>`;
   bindLogout();
+  unmountRooms?.();
+  unmountRooms = mountRooms(db, root.querySelector('#rooms'), GAMES[0].url);
   const nameInput = root.querySelector('#playerName');
   nameInput.addEventListener('input', () => localStorage.setItem(NAME_KEY, nameInput.value.trim()));
   root.querySelectorAll('[data-create]').forEach((b) => b.addEventListener('click', () => {
@@ -111,6 +116,7 @@ function bindLogout() {
 }
 
 onAuthStateChanged(auth, async (user) => {
+  unmountRooms?.(); unmountRooms = null;
   // Un jugador invitado tiene sesión anónima: para la biblioteca cuenta como "sin sesión"
   if (!user || user.isAnonymous) return renderLogin();
   root.innerHTML = `${header(user)}<p class="hint center">Comprobando tu cuenta…</p>`;

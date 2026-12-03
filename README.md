@@ -21,6 +21,18 @@ Para quitar a alguien, borra su entrada de `members` (o desactiva el usuario).
 Si alguien entra con una cuenta que no está en `members`, la biblioteca le muestra su UID para que
 se lo pase al administrador.
 
+## Panel de salas
+
+Debajo del catálogo, los socios ven las salas abiertas en tiempo real: fase, ronda, marcador y
+jugadores (conectados o no). Desde ahí se puede:
+
+- **Cerrar sala**: se borra para todos, junto con sus pistas secretas. Los jugadores ven «Sala cerrada».
+- **Cerrar las salas sin nadie conectado**: limpieza rápida.
+- **Expulsar** a un jugador: sale de la sala y no puede volver a entrar en ella. Si era el Insider de la
+  ronda en curso, la ronda vuelve a empezar con otro Insider (las cartas se reparten de nuevo).
+
+Las acciones piden pulsar dos veces para confirmar. Las reglas de la base de datos solo las permiten a socios.
+
 ## Añadir un juego
 
 Edita `src/games.js`. El juego recibe `?crear` en la URL y crea la sala con la sesión iniciada.

@@ -49,3 +49,25 @@ input.invalid { border-color: var(--bad); }
 .meta { display: flex; gap: 16px; font-size: .88rem; }
 .soon { opacity: .55; border-top-color: var(--line); border-style: dashed; }
 .uid { display: block; word-break: break-all; background: var(--bg-2); padding: 10px; border-radius: 10px; font-size: .85rem; user-select: all; }
+
+/* Panel de salas */
+.rooms { display: grid; gap: 12px; margin-top: 8px; }
+.rooms-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.rooms-head h2 { margin: 0; }
+.rooms-head small { color: var(--muted); font-weight: 500; }
+.btn-small { padding: 8px 12px; font-size: .88rem; }
+.danger { background: var(--bad) !important; color: var(--ink) !important; border-color: var(--bad) !important; text-decoration: none; border-radius: 8px; }
+.room header { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
+.room .code { font: 800 1.3rem ui-monospace, Menlo, monospace; letter-spacing: .12em; color: var(--accent); text-decoration: none; }
+.room .phase { font-weight: 600; }
+.room .score { margin-left: auto; font-weight: 800; }
+.room-players { list-style: none; padding: 0; margin: 8px 0 12px; display: grid; gap: 6px; }
+.room-players li { display: flex; align-items: center; gap: 8px; }
+.room-players .pname { flex: 1; }
+.room-players em { font-style: normal; font-size: .75rem; color: var(--accent); border: 1px solid var(--line); border-radius: 999px; padding: 0 6px; margin-left: 4px; }
+.room-players .off { opacity: .5; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: #3ecf7a; flex: none; }
+.off .dot { background: var(--muted); }
+.tag { font-size: .72rem; font-weight: 800; padding: 1px 7px; border-radius: 999px; color: var(--ink); }
+.tag-A { background: #ff7a5c; } .tag-B { background: #3cc9b8; }
+.room-players .link { padding: 4px 8px; font-size: .85rem; }
