@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import { Lienzo } from './Lienzo.jsx';
-import { colorOf, countVotes, nameOf, orderOf, roundKey, strokesInOrder } from './logica.js';
+import { colorOf, countVotes, nameOf, orderOf, roundKey, strokesInOrder, voteKey, votersOf } from './logica.js';
 import { livePath, strokesPath } from './acciones.js';
 
 // ---------- datos de los trazos ----------
@@ -44,14 +44,16 @@ export function Jugador({ s, players, uid, yo }) {
 
 // Orden de los turnos de dibujo, con el turno actual resaltado
 export function Turnos({ s, players, uid }) {
-  const order = orderOf(s);
+  const votando = s.phase === 'vote' || s.phase === 'vote2';
+  const list = votando ? votersOf(s) : orderOf(s);
+  const votos = s[voteKey(s)] || {};
   const cur = s.phase === 'draw' ? s.turn : null;
   return (
     <ol class="af-turnos">
-      {order.map((u) => (
+      {list.map((u) => (
         <li key={u} class={`${u === cur ? 'actual' : ''}${players?.[u]?.online === false ? ' off' : ''}`}>
           <Jugador s={s} players={players} uid={u} yo={uid} />
-          {s.phase === 'vote' && <span class={s.votes?.[u] ? 'ok' : 'pending'}>{s.votes?.[u] ? '✓ ha votado' : 'votando…'}</span>}
+          {votando && <span class={votos[u] ? 'ok' : 'pending'}>{votos[u] ? '✓ ha votado' : 'votando…'}</span>}
         </li>
       ))}
     </ol>
@@ -74,12 +76,14 @@ export function Carta({ card, s, players }) {
           <span class="af-x">✗</span>
           <b>Eres el artista falso</b>
           <small>No sabes el título. Disimula: dibuja como si lo supieras.</small>
+          {card.accomplice && <small>Tu cómplice es <b>{nameOf(s, players, card.accomplice)}</b> 🤝: sabe el título y te echará una mano.</small>}
         </>
       ) : (
         <>
-          <span class="label">{card.role === 'qm' ? 'Eres el Maestro · título' : 'Título'}</span>
+          <span class="label">{card.role === 'qm' ? 'Eres el Maestro · título' : card.role === 'accomplice' ? 'Eres el cómplice · título' : 'Título'}</span>
           <span class="secret-word">{card.title}</span>
-          {card.role === 'qm' && card.fake && <small>Artista falso: <b>{nameOf(s, players, card.fake)}</b> 🤫</small>}
+          {card.role === 'qm' && card.fake && <small>Artista falso: <b>{nameOf(s, players, card.fake)}</b>{card.accomplice ? <> · cómplice: <b>{nameOf(s, players, card.accomplice)}</b></> : null} 🤫</small>}
+          {card.role === 'accomplice' && <small>Ayuda a <b>{nameOf(s, players, card.fake)}</b>, el artista falso: dibuja trazos que le den pistas y aparta las sospechas de él, sin que se note.</small>}
           {card.role === 'artist' && <small>No lo digas: el falso no lo sabe.</small>}
         </>
       )}
@@ -108,39 +112,47 @@ export function Marcador({ s, players, uid, target }) {
   );
 }
 
-export function Votos({ s, players }) {
-  const { tally } = countVotes(s);
+export function Votos({ s, players, clave = 'votes', titulo }) {
+  const { tally } = countVotes(s, clave);
   const rows = Object.entries(tally).sort(([, a], [, b]) => b - a);
   if (!rows.length) return null;
   return (
-    <ul class="af-votos">
-      {rows.map(([u, n]) => (
-        <li key={u}><Jugador s={s} players={players} uid={u} /> <b>{n} {n === 1 ? 'voto' : 'votos'}</b></li>
-      ))}
-    </ul>
+    <>
+      {titulo && <h2>{titulo}</h2>}
+      <ul class="af-votos">
+        {rows.map(([u, n]) => (
+          <li key={u}><Jugador s={s} players={players} uid={u} /> <b>{n} {n === 1 ? 'voto' : 'votos'}</b></li>
+        ))}
+      </ul>
+    </>
   );
 }
 
+const ganan = (f, a, qm) => [f, a && `su cómplice ${a}`, qm && `${qm} (Maestro)`].filter(Boolean);
+const lista = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} y ${xs.at(-1)}` : xs[0]);
 const OUTCOME = {
-  escapa: (f, qm) => ['¡Se ha escapado!', `No habéis pillado a ${f}: ${qm ? `${f} y ${qm} (Maestro) ganan` : 'gana'} 2 puntos.`],
-  adivina: (f, qm) => ['¡Pillado… pero lo ha adivinado!', `${f} ha dicho el título: ${qm ? `${f} y ${qm} (Maestro) ganan` : 'gana'} 2 puntos.`],
+  escapa: (f, a, qm) => ['¡Se ha escapado!', `No habéis pillado a ${f}: ${lista(ganan(f, a, qm))} ${ganan(f, a, qm).length > 1 ? 'ganan' : 'gana'} 2 puntos.`],
+  adivina: (f, a, qm) => ['¡Pillado… pero lo ha adivinado!', `${f} ha dicho el título${a ? ' y nadie ha descubierto a su cómplice' : ''}: ${lista(ganan(f, a, qm))} ${ganan(f, a, qm).length > 1 ? 'ganan' : 'gana'} 2 puntos.`],
   pillado: (f) => ['¡Pillado!', `${f} no ha adivinado el título: cada artista gana 1 punto.`],
+  complicePillado: (f, a) => ['¡Cómplice descubierto!', `${f} había acertado el título, pero habéis pillado a su cómplice, ${a}: pierden los dos y cada artista gana 1 punto.`],
 };
 
 export function Resultado({ s, players }) {
   const r = s.result;
   if (!r) return null;
   const f = nameOf(s, players, r.fake);
+  const a = r.accomplice ? nameOf(s, players, r.accomplice) : null;
   const qm = r.qm ? nameOf(s, players, r.qm) : null;
-  const [h, p] = OUTCOME[r.outcome](f, qm);
+  const [h, p] = OUTCOME[r.outcome](f, a, qm);
   return (
     <section class={`card result af-resultado af-${r.outcome}`}>
       <h1>{h}</h1>
       <p>{p}</p>
       <span class="label">El título era</span>
       <div class="secret-word">{r.title || '…'}</div>
-      <p class="hint">Categoría: {r.category} · Artista falso: <Jugador s={s} players={players} uid={r.fake} /></p>
-      {r.judgedBy && <p class="hint">Validado por {nameOf(s, players, r.judgedBy)}</p>}
+      <p class="hint">Categoría: {r.category} · Artista falso: <Jugador s={s} players={players} uid={r.fake} />
+        {r.accomplice && <> · Cómplice: <Jugador s={s} players={players} uid={r.accomplice} /></>}</p>
+      {r.judgedBy && <p class="hint">Título validado por {nameOf(s, players, r.judgedBy)}</p>}
     </section>
   );
 }

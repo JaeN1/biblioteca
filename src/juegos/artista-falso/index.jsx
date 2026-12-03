@@ -1,12 +1,10 @@
 // Pantallas de Artista falso una vez lanzada la partida.
 // El núcleo se encarga de la sala, los asientos y el lanzamiento; aquí solo vive el juego.
 import { useEffect, useRef } from 'preact/hooks';
-import { orderOf, roundKey, nameOf, lap } from './logica.js';
-import { autoDeal, myCard, resolveVotes, revealTitle } from './acciones.js';
+import { EN_RONDA, orderOf, roundKey, nameOf, lap } from './logica.js';
+import { autoDeal, myCard, resolveVotes, revealTitle, rolesOf, settleAccomplice } from './acciones.js';
 import { Categoria, Cuadro, Jugador, Marcador, Resultado, Turnos, Votos } from './componentes.jsx';
 import { Adivina, Dibujo, Espectador, Espera, FinPartida, FinRonda, Galeria, Recuento, Titulo, Votacion } from './pantallas.jsx';
-
-const EN_RONDA = ['title', 'deal', 'draw', 'vote', 'reveal', 'guess'];
 
 export default function ArtistaFalso(props) {
   const { net, code, room, uid, secret } = props;
@@ -19,8 +17,8 @@ export default function ArtistaFalso(props) {
     case 'title': return <Titulo {...p} />;
     case 'deal': return <Espera room={room} uid={uid} texto="Repartiendo las cartas…" />;
     case 'draw': return <Dibujo {...p} />;
-    case 'vote': return <Votacion {...p} />;
-    case 'reveal': return <Recuento {...p} />;
+    case 'vote': case 'vote2': return <Votacion {...p} />;
+    case 'reveal': case 'reveal2': case 'settle': return <Recuento {...p} />;
     case 'guess': return <Adivina {...p} />;
     case 'roundEnd': return <FinRonda {...p} />;
     case 'gameEnd': return <FinPartida {...p} />;
@@ -30,7 +28,7 @@ export default function ArtistaFalso(props) {
 
 // Tareas que hace un móvil concreto sin que nadie pulse nada. Es lo que mantiene el secreto sin servidor:
 //  - sin Maestro, el primer móvil que puede reparte las cartas;
-//  - al cerrar la votación, el móvil del falso (o el del Maestro) se desvela;
+//  - al cerrar una votación, un móvil que conoce los papeles (falso, cómplice o Maestro) los desvela;
 //  - si el falso se escapa, un móvil que conoce el título lo muestra a todos.
 function useDeberes(net, code, s, card) {
   const done = useRef({});
@@ -43,9 +41,9 @@ function useDeberes(net, code, s, card) {
     if (!s?.gameId) return;
     const rk = roundKey(s);
     if (s.phase === 'deal' && !s.dealer) once(`reparto-${rk}`, () => autoDeal(net, code, s));
-    if (s.phase === 'reveal' && card && (card.role === 'fake' || (card.role === 'qm' && card.fake))) {
-      once(`desvelar-${rk}`, () => resolveVotes(net, code, card));
-    }
+    const sabe = rolesOf(card, net.uid);
+    if (s.phase === 'reveal' && sabe) once(`desvelar-${rk}`, () => resolveVotes(net, code, card));
+    if ((s.phase === 'settle' || s.phase === 'reveal2') && sabe?.accomplice) once(`${s.phase}-${rk}`, () => settleAccomplice(net, code, card));
     if ((s.phase === 'roundEnd' || s.phase === 'gameEnd') && s.result && !s.result.title && card?.title && s.result.rk === card.key) {
       once(`titulo-${rk}`, () => revealTitle(net, code, card));
     }
@@ -59,6 +57,9 @@ const FASE = {
   deal: () => 'Repartiendo las cartas…',
   vote: () => '¿Quién es el artista falso? ¡A votar!',
   reveal: () => 'Contando votos…',
+  settle: () => 'Contando puntos…',
+  vote2: (s, pl) => `${nameOf(s, pl, s.fake)} ha acertado el título. ¿Quién es su cómplice? ¡A votar!`,
+  reveal2: () => 'Contando votos…',
 };
 
 export function Tablero({ net, code, room }) {
@@ -79,6 +80,7 @@ export function Tablero({ net, code, room }) {
           {net && s.gameId && s.phase !== 'title' && s.phase !== 'deal' ? <Cuadro net={net} code={code} s={s} /> : <div class="af-board-vacio" />}
         </div>
         <aside class="af-board-lado">
+          {s.complice && !fin && <p class="hint">En esta ronda hay un cómplice 🤝</p>}
           {s.phase === 'draw' && (
             <div class="af-board-turno">
               <span class="label">Vuelta {lap(s)} de {s.cfg?.vueltas || 2} · dibuja</span>
@@ -93,6 +95,7 @@ export function Tablero({ net, code, room }) {
             </div>
           )}
           {(s.phase === 'reveal' || s.phase === 'guess' || fin) && <Votos s={s} players={pl} />}
+          {(s.phase === 'reveal2' || (fin && s.result?.tally2)) && <Votos s={s} players={pl} clave="votes2" titulo="Votos para cómplice" />}
           {fin && <Resultado s={s} players={pl} />}
           {!fin && <Turnos s={s} players={pl} />}
           <div class="af-board-marcador"><h2>Marcador</h2><Marcador s={s} players={pl} target={s.cfg?.target} /></div>

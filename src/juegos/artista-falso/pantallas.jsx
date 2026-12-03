@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Lienzo } from './Lienzo.jsx';
 import { Carta, Categoria, Cuadro, Jugador, Marcador, Resultado, Turnos, Votos, useTrazos } from './componentes.jsx';
-import { allVoted, colorOf, lap, nameOf, orderOf, roundKey, seated } from './logica.js';
+import { allVoted, candidatesOf, colorOf, lap, nameOf, roundKey, seated, voteKey, votersOf } from './logica.js';
 import { closeVotes, commitStroke, deal, judgeFake, myCard, nextRound, setLive, skipTurn, vote } from './acciones.js';
 import { CATEGORIAS, sacarTitulo } from './palabras.js';
 
@@ -20,6 +20,7 @@ function Cabecera({ s, players }) {
       <h1 class="round">Ronda {s.round}</h1>
       <Categoria s={s} />
       {s.qm && <span class="hint">Maestro: <b>{nameOf(s, players, s.qm)}</b></span>}
+      {s.complice && <span class="hint">🤝 Hay cómplice</span>}
     </div>
   );
 }
@@ -142,22 +143,31 @@ function MiTurno({ net, code, s, uid }) {
 export function Votacion({ net, code, room, uid, secret, admin }) {
   const s = room.state;
   const card = myCard(secret, s);
-  const order = orderOf(s);
-  const voter = order.includes(uid);
-  const mine = s.votes?.[uid];
-  const n = Object.keys(s.votes || {}).filter((u) => order.includes(u)).length;
-  const missingOff = order.some((u) => !s.votes?.[u] && room.players?.[u]?.online === false);
+  const segunda = s.phase === 'vote2';
+  const voters = votersOf(s);
+  const votos = s[voteKey(s)] || {};
+  const voter = voters.includes(uid);
+  const mine = votos[uid];
+  const n = Object.keys(votos).filter((u) => voters.includes(u)).length;
+  const missingOff = voters.some((u) => !votos[u] && room.players?.[u]?.online === false);
   const canClose = n > 0 && (s.qm === uid || room.host === uid || admin || missingOff);
+  const f = nameOf(s, room.players, s.fake);
   const { error, busy, act } = useAct();
   return (
     <main class="screen">
       <Cabecera s={s} players={room.players} />
+      {segunda && (
+        <section class="card result af-pillado-card">
+          <h1>¡Ha acertado!</h1>
+          <p>{f} ha adivinado el título «{s.saidTitle}». Si descubrís a su cómplice, pierden los dos.</p>
+        </section>
+      )}
       <Cuadro net={net} code={code} s={s} />
       {voter ? (
         <section class="card action">
-          <p class="prompt">¿Quién es el artista falso?</p>
+          <p class="prompt">{segunda ? '¿Quién es el cómplice?' : '¿Quién es el artista falso?'}</p>
           <div class="af-votar">
-            {order.filter((u) => u !== uid).map((u) => (
+            {candidatesOf(s, uid).map((u) => (
               <button key={u} class={`btn${mine === u ? ' btn-primary' : ''}`} data-vote={nameOf(s, room.players, u)} disabled={busy}
                 onClick={() => act(() => vote(net, code, u))}>
                 <Jugador s={s} players={room.players} uid={u} />
@@ -167,12 +177,14 @@ export function Votacion({ net, code, room, uid, secret, admin }) {
           <p class="hint">{mine ? `Has señalado a ${nameOf(s, room.players, mine)}. Puedes cambiar hasta que votéis todos.` : 'Pensadlo a la vez: los votos no se ven hasta el final.'}</p>
         </section>
       ) : (
-        <p class="lead center">{s.qm === uid ? 'Los artistas están votando. ¡Ni una pista!' : 'Los artistas están votando.'}</p>
+        <p class="lead center">{s.fake === uid ? 'Los demás buscan a tu cómplice. ¡Cara de póquer!' : s.qm === uid ? 'Los artistas están votando. ¡Ni una pista!' : 'Los artistas están votando.'}</p>
       )}
-      {card?.role === 'fake' && <p class="hint center">🤫 Tú también votas: señala a otro para despistar.</p>}
-      <div class="card"><h2>Votos: {n} de {order.length}</h2><Turnos s={s} players={room.players} uid={uid} /></div>
+      {!segunda && card?.role === 'fake' && <p class="hint center">🤫 Tú también votas: señala a otro para despistar.</p>}
+      {!segunda && card?.role === 'accomplice' && <p class="hint center">🤝 Vota a otro para apartar las sospechas de {nameOf(s, room.players, card.fake)}.</p>}
+      {segunda && card?.role === 'accomplice' && <p class="hint center">🤝 Tú también votas: señala a otro para que no te descubran.</p>}
+      <div class="card"><h2>Votos: {n} de {voters.length}</h2><Turnos s={s} players={room.players} uid={uid} /></div>
       {canClose && !allVoted(s) && (
-        <button class="btn" disabled={busy} onClick={() => act(() => closeVotes(net, code))}>Contar ya los votos ({n} de {order.length})</button>
+        <button class="btn" disabled={busy} onClick={() => act(() => closeVotes(net, code))}>Contar ya los votos ({n} de {voters.length})</button>
       )}
       <Err error={error} />
     </main>
@@ -183,13 +195,14 @@ export function Votacion({ net, code, room, uid, secret, admin }) {
 
 export function Recuento({ room }) {
   const s = room.state;
+  const texto = s.phase === 'settle' ? 'Desvelando al cómplice…' : s.phase === 'reveal2' ? 'Desvelando al cómplice…' : 'Desvelando al artista falso…';
   return (
     <main class="screen">
       <Cabecera s={s} players={room.players} />
       <section class="card center">
-        <h2>Votos</h2>
-        <Votos s={s} players={room.players} />
-        <p class="hint">Desvelando al artista falso…</p>
+        <Votos s={s} players={room.players} titulo="Votos" />
+        {s.phase === 'reveal2' && <Votos s={s} players={room.players} clave="votes2" titulo="Votos para cómplice" />}
+        <p class="hint">{texto}</p>
       </section>
     </main>
   );
@@ -211,7 +224,7 @@ export function Adivina({ net, code, room, uid, secret }) {
       {s.fake === uid ? (
         <section class="card verdict">
           <p class="prompt">Di en voz alta cuál crees que es el título.</p>
-          <p class="hint">Solo tienes un intento. Si aciertas, ganas 2 puntos{s.qm ? ' (y el Maestro también)' : ''}. Los demás dirán si es correcto.</p>
+          <p class="hint">Solo tienes un intento. Si aciertas, ganas 2 puntos{s.qm ? ' (y el Maestro también)' : ''}{s.complice ? ', salvo que luego descubran a tu cómplice' : ''}. Los demás dirán si es correcto.</p>
         </section>
       ) : card?.title ? (
         <section class="card verdict">
@@ -242,7 +255,8 @@ export function FinRonda({ net, code, room, uid }) {
     <main class="screen">
       <Resultado s={s} players={room.players} />
       <Cuadro net={net} code={code} s={s} />
-      <section class="card"><h2>Votos</h2><Votos s={s} players={room.players} /></section>
+      <section class="card"><h2>Votos</h2><Votos s={s} players={room.players} />
+        {s.result?.tally2 && <Votos s={s} players={room.players} clave="votes2" titulo="Votos para cómplice" />}</section>
       <section class="card"><h2>Marcador</h2><Marcador s={s} players={room.players} uid={uid} target={s.cfg?.target} /></section>
       <button class="btn btn-primary btn-big" data-act="siguiente" disabled={busy} onClick={() => act(() => nextRound(net, code, room))}>Siguiente ronda</button>
       <p class="hint center">{nextQm ? `Próximo Maestro: ${nextQm.name}. ` : ''}Cualquiera puede pulsar cuando estéis listos.</p>
@@ -299,7 +313,7 @@ export function Espectador({ net, code, room }) {
     <main class="screen">
       <Cabecera s={s} players={room.players} />
       <p class="lead">Te has sentado con la ronda empezada: entras en la próxima. Mientras, mira el cuadro.</p>
-      {['draw', 'vote', 'reveal', 'guess'].includes(s.phase) && <Cuadro net={net} code={code} s={s} />}
+      {!['title', 'deal'].includes(s.phase) && <Cuadro net={net} code={code} s={s} />}
     </main>
   );
 }

@@ -14,20 +14,20 @@ assert.equal(L.vote(s, 'ana', 'beto'), undefined, 'el Maestro no vota');
 for (const [v, t] of [['beto', 'carla'], ['carla', 'dani'], ['dani', 'carla']]) s = L.vote(s, v, t);
 assert.equal(s.phase, 'vote');
 s = L.vote(s, 'eva', 'carla'); assert.equal(s.phase, 'reveal');
-assert.equal(L.resolveVotes(s, 'beto', 'carla'), undefined, 'solo el falso o el Maestro desvelan');
-let g = L.resolveVotes(s, 'carla', 'carla'); assert.equal(g.phase, 'guess');
+assert.equal(L.resolveVotes(s, 'beto', { fake: 'carla' }), undefined, 'solo el falso o el Maestro desvelan');
+let g = L.resolveVotes(s, 'carla', { fake: 'carla' }); assert.equal(g.phase, 'guess');
 let r = L.judgeFake(g, 'beto', false, 'León', 3);
 assert.equal(r.phase, 'roundEnd'); assert.deepEqual(r.score, { ana: 0, beto: 1, carla: 0, dani: 1, eva: 1 });
 assert.equal(r.result.title, 'León'); assert.ok(r.used.w3);
 assert.equal(L.judgeFake(g, 'carla', true, 'x'), undefined, 'el falso no se valida a sí mismo');
 let a = L.judgeFake(g, 'ana', true, 'León', -1); assert.deepEqual([a.score.ana, a.score.carla], [2, 2]);
 // No pillado: otro es el más votado → se escapa, sin título hasta que alguien lo desvela
-let e = L.resolveVotes(s, 'ana', 'dani'); assert.equal(e.phase, 'roundEnd'); assert.equal(e.result.outcome, 'escapa');
+let e = L.resolveVotes(s, 'ana', { fake: 'dani' }); assert.equal(e.phase, 'roundEnd'); assert.equal(e.result.outcome, 'escapa');
 assert.deepEqual([e.score.dani, e.score.ana], [2, 2]); assert.equal(e.result.title, null);
 e = L.revealTitle(e, 'León', 5); assert.equal(e.result.title, 'León'); assert.equal(e.history[e.result.rk].title, 'León');
 // Empate → se escapa
 let t = { ...s, votes: { beto: 'carla', carla: 'dani', dani: 'carla', eva: 'dani' } };
-assert.equal(L.resolveVotes(t, 'carla', 'carla').result.outcome, 'escapa');
+assert.equal(L.resolveVotes(t, 'carla', { fake: 'carla' }).result.outcome, 'escapa');
 // Siguiente ronda: el Maestro rota
 let n2 = L.nextRound(r, pl); assert.equal(n2.qm, 'beto'); assert.equal(n2.order, 'carla,dani,eva,ana'); assert.equal(n2.round, 2);
 // Fin de partida
@@ -45,4 +45,35 @@ assert.equal(L.afterPlayerLeft(r, pl2, 'carla'), null, 'entre rondas no hace fal
 const st = { c: 7, pts: [[0, 0], [1000, 500], [12, 999]] };
 assert.deepEqual(L.decodeStroke(L.encodeStroke(st)), st);
 assert.deepEqual(L.strokesInOrder({ t10: 'c', t2: 'b', t0: 'a' }), ['a', 'b', 'c']);
+// ---------- Variante del cómplice (falso: carla, cómplice: dani) ----------
+const R = { fake: 'carla', accomplice: 'dani' };
+let c = L.startDrawing({ ...L.startGame(pl, { complice: true }), dealer: 'ana' }, 'ana', 'Animales', true);
+assert.equal(c.complice, true);
+for (let i = 0; i < 8; i++) c = L.advanceTurn(c, i);
+for (const [v, x] of [['beto', 'carla'], ['carla', 'beto'], ['dani', 'eva'], ['eva', 'carla']]) c = L.vote(c, v, x);
+assert.equal(c.phase, 'reveal');
+// Escapa con cómplice: falso, cómplice y Maestro +2 (lo desvela el cómplice)
+let ce = L.resolveVotes({ ...c, votes: { beto: 'eva', carla: 'beto', dani: 'eva', eva: 'carla' } }, 'dani', R);
+assert.equal(ce.result.outcome, 'escapa'); assert.deepEqual([ce.score.carla, ce.score.dani, ce.score.ana, ce.score.beto], [2, 2, 2, 0]);
+assert.equal(ce.result.accomplice, 'dani');
+// Pillado y falla: hay que desvelar al cómplice antes de repartir (no puntúa)
+let cg = L.resolveVotes(c, 'carla', R); assert.equal(cg.phase, 'guess');
+let cf = L.judgeFake(cg, 'beto', false, 'León', 0); assert.equal(cf.phase, 'settle');
+assert.equal(L.settleAccomplice(cf, 'beto', R), undefined, 'un artista cualquiera no desvela');
+cf = L.settleAccomplice(cf, 'dani', R);
+assert.equal(cf.result.outcome, 'pillado'); assert.deepEqual([cf.score.beto, cf.score.eva, cf.score.dani, cf.score.carla], [1, 1, 0, 0]);
+assert.equal(cf.result.title, 'León');
+// Pillado y acierta: 2.ª votación (todos menos el falso)
+let c2 = L.judgeFake(cg, 'beto', true, 'León', 0); assert.equal(c2.phase, 'vote2');
+assert.deepEqual(L.votersOf(c2), ['beto', 'dani', 'eva']);
+assert.equal(L.vote(c2, 'carla', 'dani'), undefined, 'el falso no vota al cómplice');
+assert.equal(L.vote(c2, 'beto', 'carla'), undefined, 'no se vota al falso');
+let c2a = ['beto', 'eva'].reduce((x, v) => L.vote(x, v, 'dani'), c2); c2a = L.vote(c2a, 'dani', 'eva');
+assert.equal(c2a.phase, 'reveal2');
+c2a = L.settleAccomplice(c2a, 'carla', R);
+assert.equal(c2a.result.outcome, 'complicePillado'); assert.deepEqual([c2a.score.beto, c2a.score.eva, c2a.score.dani, c2a.score.ana], [1, 1, 0, 0]);
+let c2b = L.vote(L.vote(L.vote(c2, 'beto', 'eva'), 'eva', 'dani'), 'dani', 'beto');
+c2b = L.settleAccomplice(c2b, 'ana', R);
+assert.equal(c2b.result.outcome, 'adivina', 'empate: el cómplice se salva'); assert.deepEqual([c2b.score.carla, c2b.score.dani, c2b.score.ana], [2, 2, 2]);
+assert.ok(c2b.result.tally2);
 console.log('lógica OK');

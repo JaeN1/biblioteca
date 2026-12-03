@@ -110,6 +110,7 @@ python tests/partida_dos_moviles.py http://localhost:4175/   # un móvil por equ
 python tests/partida_viva_voz.py http://localhost:4175/     # modo «A viva voz»
 python tests/partida_pantalla.py http://localhost:4175/     # pantallas (tele / tablet)
 python tests/partida_artista.py http://localhost:4175/      # Artista falso: 2 rondas con Maestro y una sin él
+python tests/partida_complice.py http://localhost:4175/     # Artista falso, variante «El cómplice»
 ```
 
 En modo demo cada pestaña es una persona, y se entra como admin con cualquier usuario y la
