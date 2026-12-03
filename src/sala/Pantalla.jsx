@@ -68,5 +68,5 @@ export function Pantalla({ net, code, rooms, name, loaded }) {
       </main>
     );
   }
-  return <Tablero room={room} ficha={ficha} />;
+  return <Tablero room={room} ficha={ficha} net={net} code={code} />;
 }

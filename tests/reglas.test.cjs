@@ -124,4 +124,35 @@ no(as('ana').write(`/rooms/${CODE}/screens/tv`, { name: 'TV salón', approved: t
 ok(as('zoe').update('/', { [`rooms/${CODE}/players/beto`]: null, [`rooms/${CODE}/screens/beto`]: { name: 'Beto', approved: true } }), 'un socio convierte a un jugador en pantalla');
 ok(as('zoe').write(`/rooms/${CODE}/screens/tv`, null), 'un socio quita una pantalla');
 
+// ---------- Artista falso: reparto de cartas secretas y trazos ----------
+const AF = 'P4RT3S';
+const af = targaryen.database(rules, {
+  rooms: {
+    [AF]: {
+      host: 'zoe', createdAt: now, game: 'artista-falso',
+      players: {
+        ana: { name: 'Ana', team: 'J', joinedAt: now }, beto: { name: 'Beto', team: 'J', joinedAt: now + 1 },
+        carla: { name: 'Carla', team: 'J', joinedAt: now + 2 }, dani: { name: 'Dani', team: 'J', joinedAt: now + 3 },
+      },
+      state: { phase: 'draw', qm: 'ana', dealer: 'ana', order: 'beto,carla,dani', turn: 'carla', turnIdx: 1 },
+    },
+  },
+  members: { zoe: 'Zoe' },
+  jugadas: { [AF]: { 'g-1-0': { t0: '0abcd' } } },
+}, now);
+const af_ = (uid) => af.as({ uid, provider: 'anonymous' });
+ok(af_('ana').write(`/secrets/${AF}/beto`, { key: 'g-1-0', role: 'artist', title: 'León' }), 'quien reparte (el Maestro) escribe la carta de cada artista');
+no(af_('ana').read(`/secrets/${AF}/beto`), 'quien reparte no puede leer después la carta de otro');
+no(af_('beto').write(`/secrets/${AF}/carla`, { key: 'g-1-0', role: 'fake' }), 'un artista no escribe la carta de otro');
+ok(af_('carla').write(`/jugadas/${AF}/g-1-0/t1`, '1abcd'), 'quien tiene el turno guarda su trazo');
+no(af_('dani').write(`/jugadas/${AF}/g-1-0/t1`, '1abcd'), 'quien no tiene el turno no dibuja');
+no(af_('carla').write(`/jugadas/${AF}/g-1-0/t0`, '1abcd'), 'no se sobrescribe un trazo ya hecho');
+no(af_('carla').write(`/jugadas/${AF}/g-1-0/t2`, 'x'.repeat(8001)), 'trazo demasiado largo');
+no(af_('carla').write(`/jugadas/${AF}/g-1-0/otra`, '1abcd'), 'clave de trazo inválida');
+ok(af_('carla').write(`/jugadas/${AF}/live`, 'g-1-0|t1|1abcd'), 'quien tiene el turno enseña su trazo en directo');
+no(af_('beto').write(`/jugadas/${AF}/live`, 'g-1-0|t1|1abcd'), 'otro no pinta en directo');
+ok(af_('beto').read(`/jugadas/${AF}`), 'todos ven el cuadro');
+ok(af_('zoe').write(`/jugadas/${AF}`, null), 'un socio borra los trazos al cerrar la sala');
+no(af_('beto').write(`/jugadas/${AF}`, null), 'un jugador no borra el cuadro');
+
 console.log(`Reglas OK: ${n} comprobaciones`);

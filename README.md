@@ -45,6 +45,9 @@ src/
       logica.js            reglas como funciones puras
       palabras.js          más de 1.000 mensajes en 6 categorías (una de cada en cada carta)
       acciones.js, texto.js, componentes.jsx, pantallas/
+    artista-falso/         dibujo a trazos con un artista falso (basado en «A Fake Artist Goes to New York»)
+      ficha.js, logica.js (reglas puras), acciones.js, palabras.js (mazo de títulos),
+      Lienzo.jsx (cuadro compartido), componentes.jsx, pantallas.jsx, index.jsx (juego y tablero)
 database.rules.json        reglas de seguridad (protegen todo)
 tests/                     reglas (npm run test:rules) y recorrido completo en modo demo
 ```
@@ -57,7 +60,7 @@ tests/                     reglas (npm run test:rules) y recorrido completo en m
      (con `phase` distinto de `lobby`). Opcionales: `alSalirJugador(estado, jugadores, uid)`,
      `resumenEstado(estado)` y `entrarConLaPartidaEmpezada`.
    - `index.jsx`: componente por defecto que recibe `{ net, code, room, uid, secret, ficha, onVolverALaSala }`
-     y, opcionalmente, `export function Tablero({ room, ficha })` para las pantallas (solo datos públicos).
+     y, opcionalmente, `export function Tablero({ room, ficha, net, code })` para las pantallas (solo datos públicos).
 2. Regístralo en `src/juegos/catalogo.js`.
 
 Tipos de asiento:
@@ -73,6 +76,7 @@ asientos: { tipo: 'duelo' }
 ```
 rooms/{CODIGO}/  game, host, createdAt, settings, players/{uid}, screens/{uid}, banned/{uid}, state, public/…
 secrets/{CODIGO}/{uid}     zona privada de cada jugador (solo la lee él)
+jugadas/{CODIGO}/…         datos voluminosos de una partida (trazos de Artista falso), fuera de rooms/
 lobby/{uid}                conectados a la biblioteca
 members/{uid}              socios (admins): se dan de alta a mano en la consola
 ```
@@ -82,6 +86,10 @@ members/{uid}              socios (admins): se dan de alta a mano en la consola
 - `state` lo modifican los jugadores sentados con funciones puras del juego (transacciones).
 - Para revelar información oculta, el juego pone en `state.authority` el uid de quien puede
   publicarla en `rooms/{CODIGO}/public/…` (en Triangulación, el Insider del turno).
+- Para repartir cartas ocultas, el juego pone en `state.dealer` el uid de quien reparte: puede **escribir**
+  (no leer) la zona privada de cada jugador (en Artista falso, el Maestro o el móvil que reparte sin Maestro).
+- `state.turn` es el uid de quien tiene el turno: solo él añade jugadas en `jugadas/{CODIGO}/{ronda}/t{n}`
+  (sin poder cambiar las anteriores) y su trazo en directo en `jugadas/{CODIGO}/live`.
 
 ## Dar de alta a un admin
 
@@ -95,11 +103,13 @@ members/{uid}              socios (admins): se dan de alta a mano en la consola
 npm install
 npm run dev              # http://localhost:5173/  (añade ?demo para jugar en local sin Firebase)
 npm run test:rules       # reglas de seguridad
+npm run test:logica      # reglas de Artista falso (funciones puras)
 npm run build && npx vite preview --port 4175
 python tests/partida_demo.py http://localhost:4175/   # recorrido completo con 5 pestañas
 python tests/partida_dos_moviles.py http://localhost:4175/   # un móvil por equipo
 python tests/partida_viva_voz.py http://localhost:4175/     # modo «A viva voz»
 python tests/partida_pantalla.py http://localhost:4175/     # pantallas (tele / tablet)
+python tests/partida_artista.py http://localhost:4175/      # Artista falso: 2 rondas con Maestro y una sin él
 ```
 
 En modo demo cada pestaña es una persona, y se entra como admin con cualquier usuario y la

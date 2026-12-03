@@ -58,10 +58,13 @@ export async function lanzar(net, code, room, ficha) {
 
 export const volverALaSala = (net, code) => net.set(`rooms/${code}/state`, { phase: 'lobby' });
 
-export function cerrarSalas(net, codes) {
+export async function cerrarSalas(net, codes) {
   const updates = {};
   for (const c of codes) { updates[`rooms/${c}`] = null; updates[`secrets/${c}`] = null; }
-  return net.update(updates);
+  await net.update(updates);
+  // Datos voluminosos de los juegos (p. ej. los trazos de Artista falso): aparte, para que un fallo no impida cerrar
+  const extra = Object.fromEntries(codes.map((c) => [`jugadas/${c}`, null]));
+  await net.update(extra).catch((e) => console.warn('[salas] jugadas', e));
 }
 
 export function expulsar(net, code, room, ficha, uid) {
