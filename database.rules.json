@@ -89,7 +89,24 @@
         ".write": "auth != null && root.child('members/' + auth.uid).exists() && !newData.exists()",
         "$uid": {
           ".read": "auth != null && auth.uid === $uid",
-          ".write": "auth != null && auth.uid === $uid"
+          ".write": "auth != null && (auth.uid === $uid || root.child('rooms/' + $code + '/state/dealer').val() === auth.uid)"
+        }
+      }
+    },
+
+    "jugadas": {
+      "$code": {
+        ".read": "auth != null",
+        ".write": "auth != null && root.child('members/' + auth.uid).exists() && !newData.exists()",
+        "live": {
+          ".write": "auth != null && root.child('rooms/' + $code + '/state/turn').val() === auth.uid",
+          ".validate": "newData.isString() && newData.val().length <= 8000"
+        },
+        "$key": {
+          "$n": {
+            ".write": "auth != null && root.child('rooms/' + $code + '/state/turn').val() === auth.uid && !data.exists()",
+            ".validate": "newData.isString() && newData.val().length <= 8000 && $n.matches(/^t[0-9]+$/)"
+          }
         }
       }
     }

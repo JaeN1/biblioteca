@@ -338,3 +338,83 @@ body.modo-pantalla .demo-note { display: none; }
 .board-seats { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; max-width: 1100px; margin: 0 auto; width: 100%; }
 .board-seats ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; font-size: clamp(1.1rem, 2vw, 2rem); }
 .board-clues .clue-revealed { animation: none; }
+
+/* ================= Artista falso ================= */
+.af-cabecera { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
+.af-cabecera .round { margin: 0; }
+.af-categoria { font-size: .9rem; }
+.af-punto { display: inline-block; width: 12px; height: 12px; border-radius: 50%; flex: none; border: 2px solid #fff6; vertical-align: middle; }
+.af-jugador { display: inline-flex; align-items: center; gap: 6px; }
+.af-jugador em { font-style: normal; color: var(--muted); font-size: .85rem; }
+
+.lienzo { width: 100%; aspect-ratio: 1; background: var(--board); border-radius: 14px; box-shadow: 0 6px 0 #0004; overflow: hidden;
+  background-image: radial-gradient(#0000000d 1px, transparent 1px); background-size: 18px 18px; }
+.lienzo canvas { width: 100%; height: 100%; display: block; touch-action: none; }
+.lienzo-activo { outline: 3px dashed var(--accent); outline-offset: 3px; cursor: crosshair; }
+
+.af-carta { all: unset; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center;
+  background: var(--card); border: 1px dashed var(--line); border-radius: var(--radius); padding: 12px; cursor: pointer; }
+.af-carta.abierta { border-color: var(--accent); }
+.af-carta.falso { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 14%, var(--card)); }
+.af-carta small { color: var(--muted); }
+.af-carta-tapa { color: var(--muted); font-weight: 600; }
+.af-x { font-size: 2.2rem; line-height: 1; color: var(--bad); font-weight: 800; }
+
+.af-turnos { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; counter-reset: t; }
+.af-turnos li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 10px; border-radius: 10px; background: var(--bg-2); }
+.af-turnos li.actual { outline: 2px solid var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--bg-2)); }
+.af-turnos li.off { opacity: .55; }
+.af-turnos .ok { color: var(--good); font-size: .8rem; font-weight: 700; }
+.af-turnos .pending { color: var(--muted); font-size: .8rem; }
+.af-turno { margin: 0; text-align: center; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 8px; }
+.af-tuturno { font-size: 1.05rem; }
+.af-tuturno b { color: inherit; }
+
+.af-form { display: flex; flex-direction: column; gap: 10px; }
+.af-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.af-chip { font: inherit; font-size: .82rem; color: var(--text); background: var(--bg-2); border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; cursor: pointer; }
+.af-chip.sel { background: var(--accent); color: var(--ink); border-color: var(--accent); }
+
+.af-votar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.af-votar .btn { display: flex; justify-content: center; }
+.af-votos { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.af-votos li { display: flex; justify-content: space-between; gap: 8px; }
+
+.af-marcador { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.af-marcador li { display: flex; align-items: center; gap: 8px; }
+.af-marcador li > .af-jugador { flex: 1; }
+.af-marcador li.yo { font-weight: 700; }
+.af-marcador b { font-size: 1.1rem; }
+.af-gana { color: var(--good); font-weight: 800; }
+
+.af-resultado { border-top: 5px solid var(--line); }
+.af-escapa, .af-adivina { border-top-color: var(--bad); }
+.af-pillado { border-top-color: var(--good); }
+.af-pillado-card { border-top: 5px solid var(--accent); }
+
+.af-galeria h2 { margin: 6px 0 10px; }
+.af-galeria-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+.af-obra { margin: 0; display: grid; gap: 6px; }
+.af-obra .lienzo { box-shadow: 0 4px 0 #0004; }
+.af-obra figcaption { font-size: .85rem; color: var(--muted); }
+.af-obra figcaption b { font-family: var(--marker); font-weight: 400; font-size: 1.05rem; }
+
+/* Tele / tablet */
+.af-board .board-top { gap: 16px; flex-wrap: wrap; }
+.af-board .af-categoria { font-size: clamp(1rem, 2vw, 2rem); padding: 4px 16px; }
+.af-board-main { display: grid; grid-template-columns: minmax(0, auto) minmax(260px, 1fr); gap: clamp(16px, 3vw, 48px); align-items: start; }
+.af-board-lienzo { width: min(78dvh, 60vw); }
+.af-board-vacio { aspect-ratio: 1; border: 2px dashed var(--line); border-radius: 14px; }
+.af-board-lado { display: grid; gap: 16px; }
+.af-board-turno { display: grid; gap: 4px; font-size: clamp(1.4rem, 2.6vw, 2.8rem); }
+.af-board-turno .label { font-size: clamp(.8rem, 1.2vw, 1.2rem); }
+.af-board-fase { font-size: clamp(1.2rem, 2.2vw, 2.4rem); margin: 0; font-weight: 700; }
+.af-board .af-turnos li, .af-board .af-marcador li, .af-board .af-votos li { font-size: clamp(1rem, 1.6vw, 1.8rem); }
+.af-board .af-punto { width: .8em; height: .8em; }
+.af-board .result h1 { font-size: clamp(1.6rem, 3vw, 3rem); }
+.af-board .result .secret-word { font-size: clamp(2rem, 4vw, 4.2rem); }
+.af-board .af-galeria-grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+@media (max-aspect-ratio: 1/1) {
+  .af-board-main { grid-template-columns: 1fr; }
+  .af-board-lienzo { width: 100%; }
+}
