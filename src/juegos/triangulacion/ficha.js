@@ -6,12 +6,12 @@ export default {
   id: 'triangulacion',
   titulo: 'Triangulación',
   resumen: 'Pistas por equipos: haz que tu equipo adivine el mensaje antes de que lo intercepten los rivales.',
-  jugadores: '4–10',
+  jugadores: '2–10 móviles',
   duracion: '30–45 min',
   color: '#ff7a5c',
 
   // Cómo se sienta la gente (ver nucleo/asientos.js)
-  asientos: { tipo: 'equipos', equipos: ['A', 'B'], min: 2, max: 5 },
+  asientos: { tipo: 'equipos', equipos: ['A', 'B'], min: 1, max: 5 },
   // Se puede ocupar un asiento libre aunque la partida haya empezado
   entrarConLaPartidaEmpezada: true,
 
@@ -23,6 +23,7 @@ export default {
     'Si los rivales aciertan, interceptan el mensaje y se llevan el punto. Si acierta el equipo, el punto es suyo. Si el equipo falla, el punto es para los rivales.',
     'Luego se juega el mensaje del otro Insider. Gana el primer equipo que llega a los puntos acordados (4 por defecto).',
     'Las respuestas no tienen que ser exactas: decide el Insider.',
+    'Basta un móvil por equipo: el resto juega en persona. Pasad el móvil al Insider de cada ronda; cuando le toque responder a su propio equipo, lo hará en voz alta y el Insider marcará si han acertado.',
   ],
 
   opcionesPorDefecto: DEFAULT_SETTINGS,

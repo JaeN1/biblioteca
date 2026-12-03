@@ -137,6 +137,29 @@ export function lockGuess(s, uid, team, name, text) {
 }
 
 // El Insider dice si la respuesta es correcta. `secret` = { message, category, clues, cards }
+// ¿El Insider es el único móvil de su equipo? (el resto juega en persona alrededor de él)
+export function insiderAlone(s, players) {
+  const T = insiderTeam(s);
+  return !!T && teamPlayers(players, T).every((p) => p.uid === s.turnInsider);
+}
+
+// Turno del equipo con un solo móvil: el Insider destapa la última pista para todos…
+export function soloReveal(s, uid, players) {
+  if (!s || s.phase !== 'guess' || s.stage !== 'team' || uid !== s.turnInsider) return undefined;
+  if (!insiderAlone(s, players) || s.guess || s.request) return undefined;
+  const letter = LETTERS.find((l) => !revealedOf(s).includes(l));
+  if (!letter) return undefined;
+  return { ...s, revealedOrder: revealedOf(s) + letter };
+}
+
+// …y luego dice si su equipo ha acertado en voz alta
+export function soloVerdict(s, uid, players, correct, secret) {
+  if (!s || s.phase !== 'guess' || s.stage !== 'team' || uid !== s.turnInsider) return undefined;
+  if (!insiderAlone(s, players) || revealedOf(s).length < 3 || s.guess) return undefined;
+  const T = insiderTeam(s);
+  return judge({ ...s, guess: { team: T, text: 'respuesta en voz alta', by: uid, name: '' } }, uid, correct, secret);
+}
+
 export function judge(s, uid, correct, secret) {
   if (!s || s.phase !== 'guess' || uid !== s.turnInsider || !s.guess) return undefined;
   const T = insiderTeam(s);

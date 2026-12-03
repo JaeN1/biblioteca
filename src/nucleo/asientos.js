@@ -1,6 +1,6 @@
 // Cómo se sienta la gente en una sala, según la ficha del juego.
 // Todos los tipos se reducen a «grupos de asientos»; el grupo de cada jugador se guarda en `team`.
-//   { tipo: 'equipos', equipos: ['A', 'B'], min: 2, max: 5 }  → un grupo por equipo
+//   { tipo: 'equipos', equipos: ['A', 'B'], min: 1, max: 5 }  → un grupo por equipo
 //   { tipo: 'individual', min: 3, max: 8 }                     → un único grupo «J»
 //   { tipo: 'duelo' }                                          → dos grupos de un asiento: «1» y «2»
 

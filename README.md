@@ -56,7 +56,7 @@ tests/                     reglas (npm run test:rules) y recorrido completo en m
 Tipos de asiento:
 
 ```js
-asientos: { tipo: 'equipos', equipos: ['A', 'B'], min: 2, max: 5 }
+asientos: { tipo: 'equipos', equipos: ['A', 'B'], min: 1, max: 5 }
 asientos: { tipo: 'individual', min: 3, max: 8 }
 asientos: { tipo: 'duelo' }
 ```
@@ -90,6 +90,7 @@ npm run dev              # http://localhost:5173/  (añade ?demo para jugar en l
 npm run test:rules       # reglas de seguridad
 npm run build && npx vite preview --port 4175
 python tests/partida_demo.py http://localhost:4175/   # recorrido completo con 5 pestañas
+python tests/partida_dos_moviles.py http://localhost:4175/   # un móvil por equipo
 ```
 
 En modo demo cada pestaña es una persona, y se entra como admin con cualquier usuario y la

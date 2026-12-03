@@ -71,3 +71,19 @@ export function judge(net, code, correct, secret) {
 
 export const continueAfterTurn = (net, code, room) =>
   tx(net, code, (s) => L.continueAfterTurn(s, room.players));
+
+// Equipo con un solo móvil: el Insider destapa la última pista (la ven todos) y da el veredicto
+export async function soloRevealLast(net, code, state, players, secret) {
+  const letter = L.LETTERS.find((l) => !L.revealedOf(state).includes(l));
+  const text = secret?.clues?.[letter];
+  if (!letter || !text) return;
+  await net.set(`${roomPath(code)}/public/${L.turnKey(state)}/${letter}`, text);
+  await tx(net, code, (s) => L.soloReveal(s, net.uid, players));
+}
+
+export function soloVerdict(net, code, players, correct, secret) {
+  const info = secretInfo(secret);
+  return tx(net, code, (s) => L.soloVerdict(s, net.uid, players, correct, {
+    message: info.message, category: info.category, clues: info.clues, cards: info.cards,
+  }));
+}

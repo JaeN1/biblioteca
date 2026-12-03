@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { ClueCard, TeamTag, TEAM_NAME } from '../componentes.jsx';
-import { LETTERS, guessStep, guessingTeam, insiderTeam, other, revealedOf, turnKey } from '../logica.js';
-import { judge, lockGuess, requestReveal, secretInfo } from '../acciones.js';
+import { LETTERS, guessStep, guessingTeam, insiderAlone, insiderTeam, other, revealedOf, turnKey } from '../logica.js';
+import { judge, lockGuess, requestReveal, secretInfo, soloRevealLast, soloVerdict } from '../acciones.js';
 import { looksCorrect } from '../texto.js';
 
 const STAGE_TEXT = {
@@ -87,7 +87,24 @@ export function GuessScreen({ net, code, room, uid, secret }) {
       )}
 
       {/* Panel de acción según el papel de cada jugador */}
-      {amInsider ? (
+      {amInsider && s.stage === 'team' && insiderAlone(s, room.players) ? (
+        <div class="card verdict">
+          <p>Eres el único móvil de tu equipo: tu equipo responde <b>en voz alta</b>.</p>
+          {shown.length < 3 ? (
+            <button class="btn btn-primary" onClick={() => act(() => soloRevealLast(net, code, s, room.players, secret))}>
+              Destapar la última pista
+            </button>
+          ) : (
+            <>
+              <p class="hint">Escucha su respuesta y decide. Vale una forma cercana sin ambigüedad.</p>
+              <div class="row">
+                <button class="btn btn-bad" onClick={() => act(() => soloVerdict(net, code, room.players, false, secret))}>✗ Han fallado</button>
+                <button class="btn btn-good" onClick={() => act(() => soloVerdict(net, code, room.players, true, secret))}>✓ Han acertado</button>
+              </div>
+            </>
+          )}
+        </div>
+      ) : amInsider ? (
         s.guess ? (
           <div class="card verdict">
             <p><TeamTag team={s.guess.team} /> responde{s.guess.name ? ` (${s.guess.name})` : ''}:</p>
