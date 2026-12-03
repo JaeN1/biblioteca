@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { ClueCard, TeamTag, TEAM_NAME } from '../componentes.jsx';
 import { LETTERS, guessStep, guessingTeam, insiderAlone, insiderTeam, other, revealedOf, turnKey } from '../logica.js';
-import { judge, lockGuess, requestReveal, secretInfo, soloRevealLast, soloVerdict } from '../acciones.js';
+import { judge, judgeAloud, lockGuess, requestReveal, secretInfo, soloRevealLast, soloVerdict } from '../acciones.js';
 import { looksCorrect } from '../texto.js';
 
 const STAGE_TEXT = {
@@ -81,7 +81,7 @@ export function GuessScreen({ net, code, room, uid, secret }) {
       {Object.values(s.log || {}).length > 0 && (
         <ul class="guess-log">
           {Object.values(s.log).map((g, i) => (
-            <li key={i}><TeamTag team={g.team} /> «{g.text}» <span class={g.ok ? 'ok' : 'bad'}>{g.ok ? '✓' : '✗'}</span></li>
+            <li key={i}><TeamTag team={g.team} /> {g.text.startsWith('(') ? g.text : `«${g.text}»`} <span class={g.ok ? 'ok' : 'bad'}>{g.ok ? '✓' : '✗'}</span></li>
           ))}
         </ul>
       )}
@@ -103,6 +103,15 @@ export function GuessScreen({ net, code, room, uid, secret }) {
               </div>
             </>
           )}
+        </div>
+      ) : amInsider && s.cfg?.vivaVoz && step === 'guess' ? (
+        <div class="card verdict">
+          <p><TeamTag team={G} /> responde en voz alta con {shown.length} {shown.length === 1 ? 'pista' : 'pistas'}:</p>
+          <p class="hint">Escucha su respuesta y decide. Vale una forma cercana sin ambigüedad («Coca» por «Coca-Cola»), pero no otra cosa.</p>
+          <div class="row">
+            <button class="btn btn-bad" onClick={() => act(() => judgeAloud(net, code, false, secret))}>✗ Incorrecta</button>
+            <button class="btn btn-good" onClick={() => act(() => judgeAloud(net, code, true, secret))}>✓ Correcta</button>
+          </div>
         </div>
       ) : amInsider ? (
         s.guess ? (
@@ -128,7 +137,10 @@ export function GuessScreen({ net, code, room, uid, secret }) {
           {step === 'waitReveal' && (
             <p class="hint">Destapando la pista {s.request.letter}…{slow && !insiderOnline ? ` ${insiderName} parece desconectado.` : slow ? ` Esperando al móvil de ${insiderName}.` : ''}</p>
           )}
-          {step === 'guess' && (
+          {step === 'guess' && s.cfg?.vivaVoz && (
+            <p class="prompt">Decid vuestra respuesta en voz alta: {insiderName} dirá si es correcta.</p>
+          )}
+          {step === 'guess' && !s.cfg?.vivaVoz && (
             <form class="answer" onSubmit={(e) => { e.preventDefault(); act(() => lockGuess(net, code, me.team, me.name, answer)); }}>
               <label class="field">
                 <span>Vuestra respuesta (un solo intento con {shown.length} {shown.length === 1 ? 'pista' : 'pistas'})</span>

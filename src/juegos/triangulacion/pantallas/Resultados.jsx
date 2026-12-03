@@ -29,7 +29,7 @@ export function TurnResult({ room }) {
       {r.log && (
         <ul class="guess-log">
           {Object.values(r.log).map((g, i) => (
-            <li key={i}><TeamTag team={g.team} /> «{g.text}» <span class={g.ok ? 'ok' : 'bad'}>{g.ok ? '✓' : '✗'}</span> <small>con {g.shown} {g.shown === 1 ? 'pista' : 'pistas'}</small></li>
+            <li key={i}><TeamTag team={g.team} /> {g.text.startsWith('(') ? g.text : `«${g.text}»`} <span class={g.ok ? 'ok' : 'bad'}>{g.ok ? '✓' : '✗'}</span> <small>con {g.shown} {g.shown === 1 ? 'pista' : 'pistas'}</small></li>
           ))}
         </ul>
       )}

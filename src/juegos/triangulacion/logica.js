@@ -9,7 +9,10 @@ export const other = (t) => (t === 'A' ? 'B' : 'A');
 // Pistas que deben estar destapadas antes de poder responder en cada fase del turno
 const NEEDED = { opp1: 1, opp2: 2, team: 3, last: 3 };
 
-export const DEFAULT_SETTINGS = { casual: false, lastChance: false, target: 4 };
+export const DEFAULT_SETTINGS = { casual: false, lastChance: false, vivaVoz: false, target: 4 };
+
+// Texto que se guarda cuando la respuesta se dice en voz alta
+export const ALOUD = '(en voz alta)';
 
 // ---------- consultas ----------
 
@@ -157,7 +160,14 @@ export function soloVerdict(s, uid, players, correct, secret) {
   if (!s || s.phase !== 'guess' || s.stage !== 'team' || uid !== s.turnInsider) return undefined;
   if (!insiderAlone(s, players) || revealedOf(s).length < 3 || s.guess) return undefined;
   const T = insiderTeam(s);
-  return judge({ ...s, guess: { team: T, text: 'respuesta en voz alta', by: uid, name: '' } }, uid, correct, secret);
+  return judge({ ...s, guess: { team: T, text: ALOUD, by: uid, name: '' } }, uid, correct, secret);
+}
+
+// Modo «A viva voz»: con las pistas ya destapadas, el equipo dice la respuesta y el Insider decide
+export function judgeAloud(s, uid, correct, secret) {
+  if (!s || s.phase !== 'guess' || !s.cfg?.vivaVoz || uid !== s.turnInsider) return undefined;
+  if (guessStep(s) !== 'guess') return undefined;
+  return judge({ ...s, guess: { team: guessingTeam(s), text: ALOUD, by: uid, name: '' } }, uid, correct, secret);
 }
 
 export function judge(s, uid, correct, secret) {

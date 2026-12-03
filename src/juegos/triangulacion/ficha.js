@@ -23,6 +23,7 @@ export default {
     'Si los rivales aciertan, interceptan el mensaje y se llevan el punto. Si acierta el equipo, el punto es suyo. Si el equipo falla, el punto es para los rivales.',
     'Luego se juega el mensaje del otro Insider. Gana el primer equipo que llega a los puntos acordados (4 por defecto).',
     'Las respuestas no tienen que ser exactas: decide el Insider.',
+    'Modo «A viva voz» (opcional): nadie escribe la respuesta; se dice en voz alta y el Insider pulsa Correcta o Incorrecta.',
     'Basta un móvil por equipo: el resto juega en persona. Pasad el móvil al Insider de cada ronda; cuando le toque responder a su propio equipo, lo hará en voz alta y el Insider marcará si han acertado.',
   ],
 
@@ -30,6 +31,7 @@ export default {
   opciones: [
     { id: 'casual', tipo: 'si-no', etiqueta: 'Modo casual', ayuda: 'Todos ven la categoría del mensaje (personaje, película, persona, lugar, marca o cualquier cosa).' },
     { id: 'lastChance', tipo: 'si-no', etiqueta: 'Última oportunidad', ayuda: 'Si el equipo falla, los rivales tienen un intento final.' },
+    { id: 'vivaVoz', tipo: 'si-no', etiqueta: 'A viva voz', ayuda: 'No se escribe la respuesta: se dice en voz alta y el Insider marca si es correcta.' },
     { id: 'target', tipo: 'numero', etiqueta: 'Puntos para ganar', valores: [2, 3, 4, 5, 6] },
   ],
 

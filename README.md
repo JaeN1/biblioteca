@@ -91,6 +91,7 @@ npm run test:rules       # reglas de seguridad
 npm run build && npx vite preview --port 4175
 python tests/partida_demo.py http://localhost:4175/   # recorrido completo con 5 pestañas
 python tests/partida_dos_moviles.py http://localhost:4175/   # un móvil por equipo
+python tests/partida_viva_voz.py http://localhost:4175/     # modo «A viva voz»
 ```
 
 En modo demo cada pestaña es una persona, y se entra como admin con cualquier usuario y la

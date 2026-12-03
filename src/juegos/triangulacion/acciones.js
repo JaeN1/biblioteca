@@ -87,3 +87,11 @@ export function soloVerdict(net, code, players, correct, secret) {
     message: info.message, category: info.category, clues: info.clues, cards: info.cards,
   }));
 }
+
+// Modo «A viva voz»: el Insider marca si la respuesta dicha en voz alta es correcta
+export function judgeAloud(net, code, correct, secret) {
+  const info = secretInfo(secret);
+  return tx(net, code, (s) => L.judgeAloud(s, net.uid, correct, {
+    message: info.message, category: info.category, clues: info.clues, cards: info.cards,
+  }));
+}
