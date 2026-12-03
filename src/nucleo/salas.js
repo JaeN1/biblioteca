@@ -82,3 +82,27 @@ export function haceCuanto(ts) {
   const h = Math.round(min / 60);
   return Math.abs(h) < 48 ? rtf.format(h, 'hour') : rtf.format(Math.round(h / 24), 'day');
 }
+
+// ---------- Pantallas (dispositivos de visualización: tele, iPad en la mesa…) ----------
+// Una pantalla no juega: muestra el tablero público del juego. Solo un socio la activa.
+
+export const pedirPantalla = (net, code, name) =>
+  net.set(`rooms/${code}/screens/${net.uid}`, { name: cleanName(name) || 'Pantalla', approved: false, at: net.stamp() });
+
+export const aprobarPantalla = (net, code, uid) => net.set(`rooms/${code}/screens/${uid}/approved`, true);
+
+export const quitarPantalla = (net, code, uid) => net.remove(`rooms/${code}/screens/${uid}`);
+
+// Un dispositivo sentado pasa a ser pantalla (deja su asiento; si el juego lo necesita, rehace la ronda)
+export function convertirEnPantalla(net, code, room, ficha, uid) {
+  const p = room.players?.[uid];
+  const rest = { ...room.players };
+  delete rest[uid];
+  const updates = {
+    [`rooms/${code}/players/${uid}`]: null,
+    [`rooms/${code}/screens/${uid}`]: { name: cleanName(p?.name) || 'Pantalla', approved: true },
+  };
+  const fixed = ficha.alSalirJugador?.(room.state, rest, uid);
+  if (fixed) updates[`rooms/${code}/state`] = fixed;
+  return net.update(updates);
+}

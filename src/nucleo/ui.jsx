@@ -55,7 +55,7 @@ export function BotonConfirmar({ class: cls = 'btn btn-small', label, confirm, o
 }
 
 // Asientos de una sala según el tipo del juego (equipos, individual, duelo)
-export function Asientos({ room, ficha, uid, admin, onSit, onKick, playing, destacados = [], etiquetaDestacado = '' }) {
+export function Asientos({ room, ficha, uid, admin, onSit, onKick, onScreen, playing, destacados = [], etiquetaDestacado = '' }) {
   const gs = grupos(ficha);
   const me = room.players?.[uid];
   const banned = room.banned?.[uid];
@@ -79,6 +79,9 @@ export function Asientos({ room, ficha, uid, admin, onSit, onKick, playing, dest
                     {p.name}{p.uid === uid && <em>tú</em>}
                     {playing && destacados.includes(p.uid) && <em>{etiquetaDestacado}</em>}
                   </span>
+                  {admin && onScreen && p.uid !== uid && (
+                    <BotonConfirmar class="link" label="📺" confirm="¿Usar como pantalla?" onConfirm={() => onScreen(p.uid)} />
+                  )}
                   {admin && onKick && p.uid !== uid && (
                     <BotonConfirmar class="link" label="Expulsar"
                       confirm={playing && list.length - 1 < g.min ? '¿Expulsar? (el grupo se queda corto)' : '¿Expulsar?'}
@@ -118,6 +121,27 @@ export function Opciones({ ficha, settings, editable, onChange }) {
           </select>
         </label>
       )))}
+    </div>
+  );
+}
+
+// Pantallas de la sala (tele, tablet): el admin las activa o las quita
+export function Pantallas({ room, code, admin, onApprove, onRemove }) {
+  const list = Object.entries(room.screens || {});
+  const link = `${location.origin}${location.pathname}#/pantalla/${code}`;
+  if (!list.length && !admin) return null;
+  return (
+    <div class="screens">
+      <h4>📺 Pantallas</h4>
+      {list.map(([uid, sc]) => (
+        <div class="screen-row" key={uid}>
+          <span>{sc.name}</span>
+          <span class={sc.approved ? 'ok' : 'pending'}>{sc.approved ? 'activa' : 'pendiente'}</span>
+          {admin && !sc.approved && <button class="link" onClick={() => onApprove(uid)}>Activar</button>}
+          {admin && <BotonConfirmar class="link" label="Quitar" confirm="¿Quitar?" onConfirm={() => onRemove(uid)} />}
+        </div>
+      ))}
+      {admin && <p class="hint">Para añadir una tele o tablet, abre en ella <a href={`#/pantalla/${code}`}>{link.replace(/^https?:\/\//, '')}</a> y actívala aquí.</p>}
     </div>
   );
 }

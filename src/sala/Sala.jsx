@@ -3,8 +3,8 @@ import { useEffect, useState } from 'preact/hooks';
 import QRCode from 'qrcode';
 import { cargarJuego, fichaDe } from '../juegos/catalogo.js';
 import { sePuedeLanzar, faltan } from '../nucleo/asientos.js';
-import { cambiarOpcion, expulsar, lanzar, levantarse, phaseOf, sentarse, volverALaSala } from '../nucleo/salas.js';
-import { Asientos, Mensaje, Opciones } from '../nucleo/ui.jsx';
+import { cambiarOpcion, expulsar, aprobarPantalla, quitarPantalla, convertirEnPantalla, lanzar, levantarse, phaseOf, sentarse, volverALaSala } from '../nucleo/salas.js';
+import { Asientos, Pantallas, Mensaje, Opciones } from '../nucleo/ui.jsx';
 
 export function Sala({ net, code, rooms, name, loaded }) {
   const room = rooms?.[code];
@@ -52,8 +52,14 @@ export function Sala({ net, code, rooms, name, loaded }) {
         <h2>Asientos</h2>
         <Asientos room={room} ficha={ficha} uid={net.uid} admin={net.member} playing={playing}
           onSit={(g) => act(sentarse(net, rooms, code, ficha, g, name))}
-          onKick={(uid) => act(expulsar(net, code, room, ficha, uid))} />
+          onKick={(uid) => act(expulsar(net, code, room, ficha, uid))}
+          onScreen={(uid) => act(convertirEnPantalla(net, code, room, ficha, uid))} />
         {phase === 'lobby' && me && <button class="btn btn-small" data-act="stand" onClick={() => act(levantarse(net, code))}>Levantarme</button>}
+      </section>
+
+      <section class="card">
+        <Pantallas room={room} code={code} admin={net.member}
+          onApprove={(uid) => act(aprobarPantalla(net, code, uid))} onRemove={(uid) => act(quitarPantalla(net, code, uid))} />
       </section>
 
       {phase === 'lobby' && (

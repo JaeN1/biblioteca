@@ -99,8 +99,8 @@ with sync_playwright() as pw:
     dani.get_by_role('button', name='Siguiente mensaje').click()
     # Turno de Ana (A): el admin expulsa a Ana (Insider) → la ronda se reinicia con Carla
     expect(beto.locator('button.clue-pick')).to_have_count(3)
-    admin.locator('.room .seat-A li', has_text='Ana').locator('button').click()
-    admin.locator('.room .seat-A li', has_text='Ana').locator('button').click()
+    admin.locator('.room .seat-A li', has_text='Ana').locator('button', has_text='Expulsar').click()
+    admin.locator('.room .seat-A li', has_text='Ana').locator('button', has_text='¿Expulsar').click()
     expect(ana.get_by_text('Te han expulsado')).to_be_visible()
     expect(carla.get_by_text('Eres el Insider')).to_be_visible()
     expect(carla.locator('.game-score')).to_contain_text('A 1')

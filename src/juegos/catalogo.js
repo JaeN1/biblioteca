@@ -11,3 +11,6 @@ const CARGADORES = {
 // Las salas antiguas no guardaban `game`: eran todas de Triangulación
 export const fichaDe = (id) => FICHAS.find((f) => f.id === (id || 'triangulacion'));
 export const cargarJuego = (id) => CARGADORES[id || 'triangulacion']().then((m) => m.default);
+
+// Tablero para las pantallas (tele, iPad…). Si el juego no tiene, se usa uno genérico.
+export const cargarTablero = (id) => CARGADORES[id || 'triangulacion']().then((m) => m.Tablero || null);

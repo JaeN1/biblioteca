@@ -1,0 +1,72 @@
+// Vista de pantalla (#/pantalla/CODIGO): tele o tablet en la mesa. No juega: muestra el tablero público.
+import { useEffect, useRef, useState } from 'preact/hooks';
+import QRCode from 'qrcode';
+import { cargarTablero, fichaDe } from '../juegos/catalogo.js';
+import { enGrupo, grupos } from '../nucleo/asientos.js';
+import { pedirPantalla, phaseOf } from '../nucleo/salas.js';
+import { Mensaje } from '../nucleo/ui.jsx';
+
+export function Pantalla({ net, code, rooms, name, loaded }) {
+  const room = rooms?.[code];
+  const ficha = room ? fichaDe(room.game) : null;
+  const screen = room?.screens?.[net.uid];
+  const [Tablero, setTablero] = useState(undefined);
+  const [qr, setQr] = useState(null);
+  const link = `${location.origin}${location.pathname}#/sala/${code}`;
+
+  // Modo pantalla: ocupa todo el ancho
+  useEffect(() => { document.body.classList.add('modo-pantalla'); return () => document.body.classList.remove('modo-pantalla'); }, []);
+  // Se registra como pantalla pendiente (una sola vez: si el admin la quita, no vuelve a pedirlo)
+  const asked = useRef(false);
+  const removed = asked.current && room?.host && !screen;
+  useEffect(() => {
+    if (room?.host && !screen && !room.players?.[net.uid] && !asked.current) {
+      asked.current = true;
+      pedirPantalla(net, code, name).catch(() => {});
+    }
+    if (screen) asked.current = true;
+  }, [room?.host, !!screen]);
+  useEffect(() => { if (ficha) cargarTablero(ficha.id).then((T) => setTablero(() => T)); }, [ficha?.id]);
+  useEffect(() => { QRCode.toDataURL(link, { margin: 1, width: 360, color: { dark: '#1d1b2e', light: '#ffffff' } }).then(setQr).catch(() => {}); }, [link]);
+
+  if (!loaded) return <Mensaje text="Cargando sala…" />;
+  if (!room?.host) return <Mensaje title="Sala cerrada" text={`La sala ${code} no existe o la han cerrado.`} />;
+  if (removed && room?.screens !== undefined && !screen) return <Mensaje title="Pantalla retirada" text="El organizador ha quitado esta pantalla de la sala." action={['Ir a la biblioteca', () => { location.hash = '#/'; }]} />;
+  if (!screen) return <Mensaje text="Registrando pantalla…" />;
+  if (!screen.approved) {
+    return (
+      <main class="screen center">
+        <h1>Pantalla «{screen.name}»</h1>
+        <p class="hint">Esperando a que el organizador active esta pantalla en la sala <b>{code}</b>.</p>
+        <p class="hint">Desde la biblioteca o la sala: «Pantallas» → «Activar».</p>
+      </main>
+    );
+  }
+
+  const phase = phaseOf(room);
+  if (phase === 'lobby' || !Tablero) {
+    // Sala de espera: código, QR y quién está sentado, en grande
+    return (
+      <main class="board board-lobby" style={{ '--game': ficha.color }}>
+        <div class="board-join">
+          <div>
+            <p class="label">{ficha.titulo} · únete con el código</p>
+            <div class="big-code board-code">{code}</div>
+            <p class="hint">o escanea el QR con el móvil</p>
+          </div>
+          {qr && <img class="qr board-qr" src={qr} alt={`QR de la sala ${code}`} />}
+        </div>
+        <div class="board-seats">
+          {grupos(ficha).map((g) => (
+            <div class={`seat-col seat-${g.id}`} key={g.id}>
+              <h2>{g.label}</h2>
+              <ul>{enGrupo(room.players, g.id).map((p) => <li key={p.uid}>{p.name}</li>)}</ul>
+            </div>
+          ))}
+        </div>
+        {phase !== 'lobby' && <p class="hint center">Partida en curso.</p>}
+      </main>
+    );
+  }
+  return <Tablero room={room} ficha={ficha} />;
+}

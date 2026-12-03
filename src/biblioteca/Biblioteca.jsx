@@ -3,15 +3,16 @@ import { useState } from 'preact/hooks';
 import { FICHAS, fichaDe } from '../juegos/catalogo.js';
 import { sePuedeLanzar, faltan } from '../nucleo/asientos.js';
 import {
-  abrirSala, sentarse, levantarse, lanzar, cerrarSalas, expulsar, volverALaSala, cambiarOpcion, phaseOf, haceCuanto,
+  abrirSala, sentarse, levantarse, lanzar, cerrarSalas, expulsar, aprobarPantalla, quitarPantalla, convertirEnPantalla, volverALaSala, cambiarOpcion, phaseOf, haceCuanto,
 } from '../nucleo/salas.js';
-import { Asientos, BotonConfirmar, Modal, Opciones } from '../nucleo/ui.jsx';
+import { Asientos, Pantallas, BotonConfirmar, Modal, Opciones } from '../nucleo/ui.jsx';
 
 const statusText = (s) => {
   if (!s || s === 'espera') return 'en espera';
   if (s.startsWith('viendo:')) return `mirando ${fichaDe(s.slice(7))?.titulo || 'un juego'}`;
   if (s.startsWith('sala:')) return `sentado en ${s.slice(5)}`;
   if (s.startsWith('jugando:')) return `jugando en ${s.slice(8)}`;
+  if (s.startsWith('pantalla:')) return `📺 pantalla de ${s.slice(9)}`;
   return s;
 };
 
@@ -114,7 +115,10 @@ function SalaCard({ net, code, room: r, rooms, name, admin, act, online }) {
       <Asientos room={r} ficha={ficha} uid={net.uid} admin={admin} playing={playing}
         destacados={resumen?.destacados} etiquetaDestacado={resumen?.etiquetaDestacado}
         onSit={lobby ? (g) => act(sentarse(net, rooms, code, ficha, g, name)) : null}
-        onKick={(uid) => act(expulsar(net, code, r, ficha, uid))} />
+        onKick={(uid) => act(expulsar(net, code, r, ficha, uid))}
+        onScreen={(uid) => act(convertirEnPantalla(net, code, r, ficha, uid))} />
+      <Pantallas room={r} code={code} admin={admin}
+        onApprove={(uid) => act(aprobarPantalla(net, code, uid))} onRemove={(uid) => act(quitarPantalla(net, code, uid))} />
       {lobby && (admin || isHost) && (
         <Opciones ficha={ficha} settings={r.settings} editable={isHost} onChange={(k, v) => act(cambiarOpcion(net, code, k, v))} />
       )}

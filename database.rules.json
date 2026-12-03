@@ -35,6 +35,16 @@
             "$other": { ".validate": false }
           }
         },
+        "screens": {
+          "$uid": {
+            ".write": "auth != null && (auth.uid === $uid || root.child('members/' + auth.uid).exists())",
+            ".validate": "newData.hasChildren(['name', 'approved'])",
+            "name": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 20" },
+            "approved": { ".validate": "newData.isBoolean() && (newData.val() === false || data.val() === true || root.child('members/' + auth.uid).exists())" },
+            "at": { ".validate": "newData.isNumber()" },
+            "$other": { ".validate": false }
+          }
+        },
         "banned": {
           "$uid": {
             ".write": "auth != null && root.child('members/' + auth.uid).exists()",

@@ -5,6 +5,7 @@ import { cleanCode, cleanName, phaseOf } from './nucleo/salas.js';
 import { Marca, Mensaje, Modal } from './nucleo/ui.jsx';
 import { Biblioteca } from './biblioteca/Biblioteca.jsx';
 import { Sala } from './sala/Sala.jsx';
+import { Pantalla } from './sala/Pantalla.jsx';
 
 const NAME_KEY = 'biblioteca-nombre';
 const AUTH_ERRORS = {
@@ -19,6 +20,8 @@ function parseRoute() {
   const h = location.hash.replace(/^#\/?/, '');
   const m = h.match(/^sala\/([A-Za-z0-9]{6})/);
   if (m) return { sala: cleanCode(m[1]) };
+  const t = h.match(/^pantalla\/([A-Za-z0-9]{6})/);
+  if (t) return { pantalla: cleanCode(t[1]) };
   if (/^[A-Za-z0-9]{6}$/.test(h)) return { sala: cleanCode(h) }; // enlaces antiguos #CODIGO
   return {};
 }
@@ -54,7 +57,8 @@ export function App() {
 
   // Estado que ven los demás en «Conectados»
   const myRoom = Object.entries(rooms || {}).find(([, r]) => r?.players?.[net?.uid]);
-  const status = route.sala && rooms?.[route.sala]?.players?.[net?.uid] && phaseOf(rooms[route.sala]) !== 'lobby'
+  const status = route.pantalla ? `pantalla:${route.pantalla}`
+    : route.sala && rooms?.[route.sala]?.players?.[net?.uid] && phaseOf(rooms[route.sala]) !== 'lobby'
     ? `jugando:${route.sala}`
     : myRoom ? `sala:${myRoom[0]}` : viewing ? `viendo:${viewing}` : 'espera';
 
@@ -70,9 +74,12 @@ export function App() {
     presence.current.update({ status });
   }, [status]);
 
-  // Cuando lanzan una partida en la que estoy sentado, me lleva a ella
+  // Cuando lanzan una partida en la que estoy sentado, me lleva a ella;
+  // y si el admin convierte este dispositivo en pantalla, pasa al modo pantalla
   useEffect(() => {
     if (!rooms || !net) return;
+    const sc = Object.entries(rooms).find(([, r]) => r?.screens?.[net.uid]?.approved);
+    if (sc && route.pantalla !== sc[0]) { location.hash = `#/pantalla/${sc[0]}`; return; }
     for (const [code, r] of Object.entries(rooms)) {
       const ph = phaseOf(r);
       const prev = phases.current[code];
@@ -99,14 +106,16 @@ export function App() {
       <header class="top">
         <Marca />
         <div class="who">
-          {route.sala && <a class="link" href="#/">← Biblioteca</a>}
+          {(route.sala || route.pantalla) && <a class="link" href="#/">← Biblioteca</a>}
           <button class="link" onClick={() => setAskName(true)} title="Cambiar nombre">{name} ✎</button>
           {net.member
             ? <><span class="badge-admin">admin</span><button class="link" onClick={logout}>Salir de admin</button></>
             : <button class="link" onClick={() => setLogin(true)}>Acceso admin</button>}
         </div>
       </header>
-      {route.sala
+      {route.pantalla
+        ? <Pantalla net={net} code={route.pantalla} rooms={rooms || {}} loaded={rooms !== undefined} name={name} />
+        : route.sala
         ? <Sala net={net} code={route.sala} rooms={rooms || {}} loaded={rooms !== undefined} name={name} />
         : <Biblioteca net={net} name={name} online={online} rooms={rooms || {}} onViewing={setViewing} />}
       {login && <LoginModal net={net} rooms={rooms} presence={presence} onClose={() => setLogin(false)} />}

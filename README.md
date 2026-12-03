@@ -16,6 +16,12 @@ Publicada en <https://jaen1.github.io/biblioteca/>
 7. El admin ajusta las opciones y pulsa **Lanzar partida**: todos los sentados pasan al juego a la vez.
 
 Cada sala tiene su enlace (`…/#/sala/K7M2QX`) y QR, para entrar directamente.
+
+**Pantallas (tele, tablet en la mesa):** un dispositivo abre `…/#/pantalla/K7M2QX` y aparece en la
+sala como pantalla pendiente; el admin la **activa**. También puede convertir en pantalla a un
+dispositivo sentado (botón 📺). Una pantalla no juega: en la espera muestra el código, el QR y los
+asientos en grande, y durante la partida el **tablero público** del juego (en Triangulación, las
+pistas destapadas, los intentos y el marcador; nunca las pistas ocultas).
 El admin también puede **expulsar** jugadores, **cerrar salas** (una a una o las vacías) y preparar
 **otra partida** en la misma sala.
 
@@ -50,7 +56,8 @@ tests/                     reglas (npm run test:rules) y recorrido completo en m
      `asientos`, `opciones` y `opcionesPorDefecto`, `iniciar(jugadores, opciones)` → estado inicial
      (con `phase` distinto de `lobby`). Opcionales: `alSalirJugador(estado, jugadores, uid)`,
      `resumenEstado(estado)` y `entrarConLaPartidaEmpezada`.
-   - `index.jsx`: componente que recibe `{ net, code, room, uid, secret, ficha, onVolverALaSala }`.
+   - `index.jsx`: componente por defecto que recibe `{ net, code, room, uid, secret, ficha, onVolverALaSala }`
+     y, opcionalmente, `export function Tablero({ room, ficha })` para las pantallas (solo datos públicos).
 2. Regístralo en `src/juegos/catalogo.js`.
 
 Tipos de asiento:
@@ -64,7 +71,7 @@ asientos: { tipo: 'duelo' }
 ### Datos de una sala y seguridad
 
 ```
-rooms/{CODIGO}/  game, host, createdAt, settings, players/{uid}, banned/{uid}, state, public/…
+rooms/{CODIGO}/  game, host, createdAt, settings, players/{uid}, screens/{uid}, banned/{uid}, state, public/…
 secrets/{CODIGO}/{uid}     zona privada de cada jugador (solo la lee él)
 lobby/{uid}                conectados a la biblioteca
 members/{uid}              socios (admins): se dan de alta a mano en la consola
@@ -92,6 +99,7 @@ npm run build && npx vite preview --port 4175
 python tests/partida_demo.py http://localhost:4175/   # recorrido completo con 5 pestañas
 python tests/partida_dos_moviles.py http://localhost:4175/   # un móvil por equipo
 python tests/partida_viva_voz.py http://localhost:4175/     # modo «A viva voz»
+python tests/partida_pantalla.py http://localhost:4175/     # pantallas (tele / tablet)
 ```
 
 En modo demo cada pestaña es una persona, y se entra como admin con cualquier usuario y la

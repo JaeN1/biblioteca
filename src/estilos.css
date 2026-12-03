@@ -300,3 +300,41 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; justif
   max-height: calc(100dvh - 40px); overflow: auto; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 20px; }
 .dialog .close { position: absolute; top: 8px; right: 10px; background: none; border: 0; color: var(--muted); font-size: 1.8rem; cursor: pointer; line-height: 1; }
 .dialog .btn { width: 100%; margin-top: 10px; }
+
+/* ================= Pantallas (tele / tablet) ================= */
+.screens { display: grid; gap: 6px; margin-top: 4px; }
+.screens h4 { margin: 0; }
+.screen-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: .92rem; }
+.screen-row .ok { color: var(--good); font-size: .8rem; }
+.screen-row .pending { color: var(--accent); font-size: .8rem; }
+.screens .hint a { color: var(--accent); overflow-wrap: anywhere; }
+body.modo-pantalla #app { max-width: none; }
+body.modo-pantalla .top { display: none; }
+body.modo-pantalla .demo-note { display: none; }
+.board { min-height: 100dvh; padding: clamp(16px, 3vw, 48px); display: flex; flex-direction: column; gap: clamp(12px, 2vw, 28px);
+  font-size: clamp(16px, 1.6vw, 28px); }
+.board h1 { font-size: clamp(1.6rem, 3.2vw, 3.4rem); margin: 0; }
+.board-top { display: flex; justify-content: space-between; align-items: center; }
+.board-round { font-family: var(--marker); font-size: clamp(1.6rem, 3vw, 3rem); }
+.board-top .score { font-size: clamp(1.4rem, 3vw, 3.2rem); }
+.board-center { text-align: center; display: grid; gap: 24px; margin: auto 0; }
+.board-insiders { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; }
+.board-insider { border: 1px solid var(--line); border-radius: 18px; padding: 16px 28px; display: flex; gap: 14px; align-items: center; }
+.board-who { margin: 0; font-size: clamp(1.2rem, 2.4vw, 2.4rem); display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.board-clues { gap: clamp(12px, 2vw, 32px); }
+.board-clues .clue { min-height: clamp(160px, 26vh, 360px); border-radius: 22px; }
+.board-clues .clue-text { font-size: clamp(1.6rem, 4.2vw, 5rem); }
+.board-clues .clue-letter { width: 44px; height: 44px; font-size: 1.3rem; top: 12px; left: 12px; }
+.board .stage-banner { font-size: clamp(1.1rem, 2vw, 2rem); padding: 14px; }
+.board-guess { text-align: center; font-size: clamp(1.1rem, 2vw, 2rem); margin: 0; }
+.board-log { font-size: clamp(1rem, 1.6vw, 1.6rem); }
+.board-result { display: grid; gap: 20px; max-width: 1100px; margin: 0 auto; width: 100%; }
+.board-result .secret-word { font-size: clamp(2rem, 5vw, 5rem); }
+.board-winner { text-align: center; font-family: var(--marker); font-weight: 400; padding: 20px; border-radius: 20px; border: 1px solid var(--line); }
+.board-lobby { justify-content: center; }
+.board-join { display: flex; align-items: center; justify-content: center; gap: clamp(24px, 6vw, 96px); flex-wrap: wrap; text-align: center; }
+.board-code { font-size: clamp(3rem, 10vw, 9rem); }
+.board-qr { width: clamp(200px, 26vw, 380px); height: auto; }
+.board-seats { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; max-width: 1100px; margin: 0 auto; width: 100%; }
+.board-seats ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; font-size: clamp(1.1rem, 2vw, 2rem); }
+.board-clues .clue-revealed { animation: none; }
