@@ -37,7 +37,8 @@ src/
       ficha.js             metadatos, reglas, asientos, opciones, iniciar()
       index.jsx            pantallas del juego una vez lanzado
       logica.js            reglas como funciones puras
-      acciones.js, palabras.js, texto.js, componentes.jsx, pantallas/
+      palabras.js          414 mensajes en 6 categorías (una de cada en cada carta)
+      acciones.js, texto.js, componentes.jsx, pantallas/
 database.rules.json        reglas de seguridad (protegen todo)
 tests/                     reglas (npm run test:rules) y recorrido completo en modo demo
 ```

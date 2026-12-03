@@ -16,7 +16,7 @@ export default {
   entrarConLaPartidaEmpezada: true,
 
   reglas: [
-    'Dos equipos. En cada ronda, cada equipo tiene un Insider que recibe una carta con 6 nombres propios y elige uno en secreto.',
+    'Dos equipos. En cada ronda, cada equipo tiene un Insider que recibe una carta con 6 mensajes, uno de cada categoría (personaje, película, persona, lugar, marca y cualquier cosa), y elige uno en secreto.',
     'El Insider escribe 3 pistas (A, B y C). Ninguna puede contener una palabra del mensaje (salvo «el», «de», «y»…).',
     'El Insider que termina antes va primero. Sus rivales destapan una pista e intentan adivinar. Si fallan, destapan otra y vuelven a intentarlo.',
     'Si los rivales fallan dos veces, el equipo del Insider destapa la última pista y responde con las tres a la vista.',
@@ -27,7 +27,7 @@ export default {
 
   opcionesPorDefecto: DEFAULT_SETTINGS,
   opciones: [
-    { id: 'casual', tipo: 'si-no', etiqueta: 'Modo casual', ayuda: 'Se muestra la categoría del mensaje.' },
+    { id: 'casual', tipo: 'si-no', etiqueta: 'Modo casual', ayuda: 'Todos ven la categoría del mensaje (personaje, película, persona, lugar, marca o cualquier cosa).' },
     { id: 'lastChance', tipo: 'si-no', etiqueta: 'Última oportunidad', ayuda: 'Si el equipo falla, los rivales tienen un intento final.' },
     { id: 'target', tipo: 'numero', etiqueta: 'Puntos para ganar', valores: [2, 3, 4, 5, 6] },
   ],
