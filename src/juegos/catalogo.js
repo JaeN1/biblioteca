@@ -1,13 +1,15 @@
 // Catálogo de juegos. Para añadir uno: crea su carpeta con ficha.js e index.jsx y regístralo aquí.
 import triangulacion from './triangulacion/ficha.js';
 import artistaFalso from './artista-falso/ficha.js';
+import wavelength from './wavelength/ficha.js';
 
-export const FICHAS = [triangulacion, artistaFalso];
+export const FICHAS = [triangulacion, artistaFalso, wavelength];
 
 // Las pantallas de cada juego se cargan solo al entrar en una partida suya
 const CARGADORES = {
   triangulacion: () => import('./triangulacion/index.jsx'),
   'artista-falso': () => import('./artista-falso/index.jsx'),
+  wavelength: () => import('./wavelength/index.jsx'),
 };
 
 // Las salas antiguas no guardaban `game`: eran todas de Triangulación

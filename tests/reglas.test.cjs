@@ -155,4 +155,10 @@ ok(af_('beto').read(`/jugadas/${AF}`), 'todos ven el cuadro');
 ok(af_('zoe').write(`/jugadas/${AF}`, null), 'un socio borra los trazos al cerrar la sala');
 no(af_('beto').write(`/jugadas/${AF}`, null), 'un jugador no borra el cuadro');
 
+// Wavelength: el dial compartido se escribe como hijo de state; el objetivo, en el secreto del Psíquico
+ok(as('ana').write(`/rooms/${CODE}/state/dial`, 42.5), 'un jugador mueve el dial compartido');
+no(as('carla').write(`/rooms/${CODE}/state/dial`, 42.5), 'quien no está sentado no mueve el dial');
+ok(as('ana').write(`/secrets/${CODE}/ana`, { key: 'g-1', objetivo: 37.2 }), 'el Psíquico guarda su objetivo');
+no(as('beto').read(`/secrets/${CODE}/ana`), 'nadie más lee el objetivo');
+
 console.log(`Reglas OK: ${n} comprobaciones`);
