@@ -1,18 +1,19 @@
 // Mazo de títulos para la opción «La app elige el título» (y el botón «Sacar del mazo» del Maestro).
-// Cosas fáciles de dibujar: así el falso tiene alguna oportunidad, como piden las reglas.
+// Solo cosas concretas y fáciles de dibujar con unos pocos trazos: así el falso tiene alguna
+// oportunidad, como piden las reglas. Nada abstracto, ni acciones, ni profesiones difíciles de reconocer.
 const MAZO = {
-  Animales: 'león, elefante, jirafa, serpiente, pulpo, tortuga, pingüino, caracol, mariposa, cocodrilo, conejo, búho, tiburón, araña, camello, caballo, rana, ballena, cerdo, gallina, murciélago, canguro',
-  Comida: 'pizza, plátano, hamburguesa, helado, huevo frito, zanahoria, sandía, tarta de cumpleaños, perrito caliente, piña, uvas, palomitas, cruasán, churros, sushi, fresa, queso, brócoli, paella, magdalena',
-  'En casa': 'lámpara, sofá, cama, bañera, reloj, tijeras, paraguas, tetera, escalera, ventana, televisor, nevera, plancha, llave, vela, espejo, cepillo de dientes, silla, bombilla, percha',
-  Transportes: 'bicicleta, avión, barco, tren, helicóptero, cohete, globo aerostático, submarino, moto, autobús, tractor, patinete, camión de bomberos, ambulancia, velero, tranvía, camión, monopatín, teleférico, platillo volante',
-  Lugares: 'playa, castillo, faro, iglesia, pirámide, isla desierta, volcán, estadio, hospital, granja, iglú, circo, puente, cueva, selva, desierto, noria, colegio, gasolinera, cementerio',
-  Profesiones: 'bombero, médico, cocinero, astronauta, pirata, payaso, policía, peluquero, pintor, jardinero, mago, futbolista, buzo, cartero, dentista, vaquero, fotógrafo, piloto, carpintero, socorrista',
-  Deportes: 'fútbol, baloncesto, tenis, golf, natación, esquí, boxeo, ciclismo, surf, bolos, ajedrez, béisbol, tiro con arco, escalada, judo, voleibol, patinaje, pesca, hockey, salto de longitud',
-  Naturaleza: 'arcoíris, tormenta, sol, luna, nube, árbol, flor, cactus, montaña, río, estrella, copo de nieve, tornado, cascada, hoja, seta, palmera, rayo, ola, girasol',
-  'Ropa y complementos': 'sombrero, gafas, bufanda, zapato, corbata, guante, calcetín, bolso, mochila, pendientes, corona, chancla, bañador, pijama, gorra, cinturón, botas de agua, capa, collar, zapatillas',
-  Música: 'guitarra, piano, tambor, trompeta, violín, flauta, arpa, batería, micrófono, acordeón, saxofón, maracas, xilófono, castañuelas, auriculares, gaita, triángulo, pandereta, director de orquesta, altavoz',
-  Fiestas: 'árbol de Navidad, calabaza de Halloween, roscón de Reyes, caseta de feria, nazareno, fuegos artificiales, piñata, tarta de boda, Papá Noel, disfraz de carnaval, uvas de Nochevieja, belén, globos, confeti, cabalgata',
-  'Juegos y juguetes': 'cometa, yoyó, peonza, muñeca, dados, puzle, balón, cubo de Rubik, columpio, tobogán, coche teledirigido, oso de peluche, castillo de arena, pompas de jabón, dominó, cartas, canica, robot, tren eléctrico, rayuela',
+  Animales: 'león, elefante, jirafa, serpiente, pulpo, tortuga, pingüino, caracol, mariposa, cocodrilo, conejo, búho, tiburón, araña, camello, caballo, rana, ballena, cerdo, gallina, pez, pato',
+  Comida: 'pizza, plátano, hamburguesa, helado, huevo frito, zanahoria, sandía, tarta, perrito caliente, piña, uvas, palomitas, churros, fresa, queso, pera, manzana, cereza, galleta, piruleta',
+  'En casa': 'lámpara, sofá, cama, bañera, reloj, tijeras, paraguas, tetera, escalera, ventana, televisor, nevera, llave, vela, espejo, silla, bombilla, taza, tenedor, puerta',
+  Transportes: 'bicicleta, avión, barco, tren, helicóptero, cohete, globo aerostático, submarino, moto, autobús, tractor, patinete, velero, camión, coche, monopatín, platillo volante, ambulancia',
+  Lugares: 'playa, castillo, faro, pirámide, isla, volcán, iglú, circo, puente, cueva, casa, tienda de campaña, noria, molino, iglesia, desierto',
+  Naturaleza: 'arcoíris, sol, luna, nube, árbol, flor, cactus, montaña, río, estrella, copo de nieve, tornado, cascada, hoja, seta, palmera, rayo, ola, girasol, lluvia',
+  Ropa: 'sombrero, gafas, bufanda, zapato, corbata, guante, calcetín, bolso, mochila, corona, chancla, pantalón, camiseta, gorra, cinturón, bota, vestido, collar',
+  Música: 'guitarra, piano, tambor, trompeta, violín, micrófono, maracas, auriculares, nota musical, altavoz, pandereta, flauta, triángulo',
+  Deporte: 'balón de fútbol, raqueta, canasta, portería, bolo, palo de golf, trofeo, medalla, pesa, patines, esquís, tabla de surf, guante de boxeo, diana',
+  Fiestas: 'árbol de Navidad, calabaza, regalo, fuegos artificiales, piñata, Papá Noel, globo, tarta de cumpleaños, gorro de fiesta, muñeco de nieve, fantasma, bruja, máscara',
+  Juguetes: 'cometa, yoyó, peonza, muñeca, dado, puzle, pelota, columpio, tobogán, oso de peluche, castillo de arena, pompas de jabón, canica, robot, carta',
+  Personajes: 'pirata, payaso, astronauta, bombero, cocinero, mago, vaquero, rey, princesa, sirena, vampiro, superhéroe, ninja, caballero',
 };
 
 // Lista plana: { c: categoría, w: título }
