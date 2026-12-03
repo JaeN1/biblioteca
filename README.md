@@ -46,6 +46,7 @@ src/
       palabras.js          más de 1.000 mensajes en 6 categorías (una de cada en cada carta)
       acciones.js, texto.js, componentes.jsx, pantallas/
     artista-falso/         dibujo a trazos con un artista falso (basado en «A Fake Artist Goes to New York»)
+    wavelength/            dial compartido por equipos (basado en «Wavelength»); el objetivo vive en el secreto del Psíquico
       ficha.js, logica.js (reglas puras), acciones.js, palabras.js (mazo de títulos),
       Lienzo.jsx (cuadro compartido), componentes.jsx, pantallas.jsx, index.jsx (juego y tablero)
 database.rules.json        reglas de seguridad (protegen todo)
@@ -103,7 +104,7 @@ members/{uid}              socios (admins): se dan de alta a mano en la consola
 npm install
 npm run dev              # http://localhost:5173/  (añade ?demo para jugar en local sin Firebase)
 npm run test:rules       # reglas de seguridad
-npm run test:logica      # reglas de Artista falso (funciones puras)
+npm run test:logica      # reglas de Artista falso y Wavelength (funciones puras)
 npm run build && npx vite preview --port 4175
 python tests/partida_demo.py http://localhost:4175/   # recorrido completo con 5 pestañas
 python tests/partida_dos_moviles.py http://localhost:4175/   # un móvil por equipo
@@ -111,6 +112,7 @@ python tests/partida_viva_voz.py http://localhost:4175/     # modo «A viva voz�
 python tests/partida_pantalla.py http://localhost:4175/     # pantallas (tele / tablet)
 python tests/partida_artista.py http://localhost:4175/      # Artista falso: 2 rondas con Maestro y una sin él
 python tests/partida_complice.py http://localhost:4175/     # Artista falso, variante «El cómplice»
+python tests/partida_wavelength.py http://localhost:4175/   # Wavelength: 2 contra 2 con tele
 ```
 
 En modo demo cada pestaña es una persona, y se entra como admin con cualquier usuario y la

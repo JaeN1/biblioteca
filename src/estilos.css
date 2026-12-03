@@ -418,3 +418,54 @@ body.modo-pantalla .demo-note { display: none; }
   .af-board-main { grid-template-columns: 1fr; }
   .af-board-lienzo { width: 100%; }
 }
+
+/* ---------- Wavelength ---------- */
+.wl-cabecera { display: grid; gap: 4px; text-align: center; }
+.wl-quien { margin: 0; display: flex; gap: 6px; align-items: center; justify-content: center; flex-wrap: wrap; }
+.wl-quien small { color: var(--muted); }
+.wl-aviso { margin: 0; padding: 8px 12px; border-radius: 12px; background: #ffd16618; border: 1px dashed var(--accent); }
+.wl .card { display: flex; flex-direction: column; gap: 12px; }
+.wl .card p { margin: 0; }
+.wl-caras { display: grid; gap: 10px; }
+.wl-cara { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px;
+  padding: 16px 12px; border-radius: 14px; background: var(--board); color: var(--ink); font-weight: 700; text-align: center; box-shadow: 0 4px 0 #0004; }
+.wl-cara:active { transform: translateY(2px); box-shadow: 0 2px 0 #0004; }
+.wl-cara span:first-child { color: #2b6cb0; } .wl-cara span:last-child { color: #c0392b; }
+.wl-flecha { color: var(--muted); }
+.wl-form { display: grid; gap: 10px; }
+.wl-normas { font-size: .9rem; color: var(--muted); }
+.wl-normas ul { margin: 6px 0 0; padding-left: 18px; }
+.wl-pista { font-family: var(--marker); font-size: 1.7rem; text-align: center; line-height: 1.2; color: var(--accent); }
+.wl-pista-voz { font-family: inherit; font-size: 1rem; color: var(--muted); }
+
+.wl-dial { display: grid; gap: 4px; user-select: none; -webkit-user-select: none; }
+.wl-dial svg { width: 100%; height: auto; display: block; touch-action: none; overflow: visible; }
+.wl-dial.editable svg { cursor: grab; }
+.wl-dial svg:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 8px; }
+.wl-fondo { fill: #f3ecd8; stroke: #0003; stroke-width: 1; }
+.wl-pantalla { fill: #2b4f8c; opacity: .92; }
+.wl-cuna { stroke: #f3ecd8; stroke-width: .6; }
+.wl-cuna-2 { fill: #f4b942; } .wl-cuna-3 { fill: #ee7a45; } .wl-cuna-4 { fill: #3d8fd6; }
+.wl-cuna-n { font: 700 7px system-ui, sans-serif; fill: #fff; text-anchor: middle; dominant-baseline: middle; }
+.wl-aguja { transition: transform .12s linear; }
+.wl-aguja.viva { transition: none; }
+.wl-aguja line { stroke: #e0283f; stroke-width: 3; stroke-linecap: round; }
+.wl-aguja circle { fill: #e0283f; }
+.wl-eje { fill: #e0283f; stroke: #fff; stroke-width: 2; }
+.wl-lado { font-size: 10px; fill: var(--accent); text-anchor: middle; stroke: #1d1b2e; stroke-width: 3px; paint-order: stroke; }
+.wl-extremos { display: flex; justify-content: space-between; gap: 12px; font-weight: 700; font-size: .95rem; }
+.wl-extremos span { max-width: 48%; }
+.wl-extremos span:first-child { color: #7fb8ff; }
+.wl-extremos span:last-child { color: #ff8a7a; text-align: right; }
+.wl-resultado { text-align: center; }
+.wl-resultado h1 { font-family: var(--marker); font-weight: 400; font-size: 2rem; margin: 0; }
+
+.wl-board { align-items: center; }
+.wl-board .board-top { width: 100%; }
+.wl-board-fase { font-size: clamp(1.2rem, 2.4vw, 2.4rem); text-align: center; margin: 0; }
+.wl-board .wl-pista { font-size: clamp(2rem, 5vw, 5rem); }
+.wl-board { gap: clamp(8px, 1.4vw, 20px); }
+.wl-board-dial { width: min(100%, calc((100dvh - 420px) * 1.8)); min-width: 280px; }
+.wl-board .board-round .team-tag { font-family: system-ui, sans-serif; font-size: clamp(.9rem, 1.4vw, 1.4rem); padding: 4px 12px; }
+.wl-board .wl-extremos { font-size: clamp(1.2rem, 2.6vw, 2.6rem); }
+.wl-board .board-winner { width: 100%; }
