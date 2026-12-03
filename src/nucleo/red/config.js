@@ -4,7 +4,7 @@
 // Estos valores NO son secretos: van en el código del navegador en cualquier app web
 // con Firebase. Lo que protege los datos son las reglas de database.rules.json.
 //
-// Mientras apiKey esté vacío, la app arranca en MODO DEMO: todo funciona dentro de un
+// Mientras apiKey esté vacío (o con ?demo en la URL), la app arranca en MODO DEMO: todo funciona en un
 // mismo navegador, abriendo varias pestañas (cada pestaña es un jugador).
 export const firebaseConfig = {
   apiKey: 'AIzaSyA6NK2g4oqGU1zQGlooAEspxnETjwUW2dU',

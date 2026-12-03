@@ -1,42 +1,97 @@
 # Biblioteca de juegos
 
-La sala de estar común de los juegos: <https://jaen1.github.io/biblioteca/>
+Juegos de mesa online para jugar en grupo desde el móvil, sin servidor propio:
+**GitHub Pages** (web estática) + **Firebase** (Realtime Database y Auth, plan gratuito).
 
-1. Cualquiera entra poniendo **su nombre**, sin cuenta (sesión anónima de Firebase).
-2. Arriba se ve quién está **conectado** y qué hace: en espera, mirando un juego o sentado en una sala.
-3. Cada juego se abre en una ventana con su descripción y sus reglas.
+Publicada en <https://jaen1.github.io/biblioteca/>
+
+## Cómo se usa
+
+1. Cualquiera entra con **su nombre**, sin cuenta (sesión anónima).
+2. Arriba se ve quién está **conectado** y qué hace: en espera, mirando un juego, sentado en una sala o jugando.
+3. Cada juego se abre en una ventana con su descripción y sus **reglas**.
 4. El organizador pulsa **Acceso admin** e inicia sesión con su usuario de socio.
 5. El admin **abre una sala** de un juego; aparece en «Salas», debajo de los conectados.
-6. Los jugadores **se sientan** en el equipo A o B (se pueden cambiar o levantar).
+6. Los jugadores **se sientan** (por equipos, individual o 1 contra 1, según el juego).
 7. El admin ajusta las opciones y pulsa **Lanzar partida**: todos los sentados pasan al juego a la vez.
 
-El admin también puede cerrar salas (una a una o las que no tienen a nadie conectado), expulsar
-jugadores y preparar otra partida en la misma sala cuando termina. Todo esto lo controlan las
-reglas de la base de datos (`database.rules.json` del repositorio `triangulacion`), no solo la web.
+Cada sala tiene su enlace (`…/#/sala/K7M2QX`) y QR, para entrar directamente.
+El admin también puede **expulsar** jugadores, **cerrar salas** (una a una o las vacías) y preparar
+**otra partida** en la misma sala.
 
-## Dar de alta a un socio
+## Estructura
 
-1. Firebase → Authentication → Usuarios → **Agregar usuario**. Correo real o inventado
-   (`nombre@biblioteca.local`) y contraseña.
-   - Con correo `nombre@biblioteca.local`, en la biblioteca basta con escribir `nombre` como usuario.
-2. Copia su **UID** de la lista de usuarios.
-3. Realtime Database → Datos → nodo `members` → añade `UID: "Nombre"`.
-
-Para quitar a alguien, borra su entrada de `members` (o desactiva el usuario).
-
-Si alguien entra con una cuenta que no está en `members`, la biblioteca le muestra su UID para que
-se lo pase al administrador.
+```
+src/
+  app.jsx                  nombre, presencia, navegación (#/ y #/sala/CODIGO), acceso admin
+  nucleo/
+    red/                   Firebase (firebase.js), modo demo (demo.js), configuración (config.js)
+    asientos.js            tipos de asiento: equipos, individual, duelo
+    salas.js               abrir, sentarse, lanzar, expulsar, cerrar… (común a todos los juegos)
+    ui.jsx                 piezas comunes: asientos, opciones, ventanas, confirmaciones
+  biblioteca/Biblioteca.jsx  conectados, salas y catálogo
+  sala/Sala.jsx            sala de espera y, al lanzar, el juego
+  juegos/
+    catalogo.js            lista de juegos
+    triangulacion/
+      ficha.js             metadatos, reglas, asientos, opciones, iniciar()
+      index.jsx            pantallas del juego una vez lanzado
+      logica.js            reglas como funciones puras
+      acciones.js, palabras.js, texto.js, componentes.jsx, pantallas/
+database.rules.json        reglas de seguridad (protegen todo)
+tests/                     reglas (npm run test:rules) y recorrido completo en modo demo
+```
 
 ## Añadir un juego
 
-Edita `src/games.js` (ficha, reglas, límites por equipo y opciones). `src/logic.js` replica el arranque de la partida de Triangulación; un juego nuevo necesitará su propia versión.
+1. Crea `src/juegos/<id>/` con:
+   - `ficha.js`: `id`, `titulo`, `resumen`, `jugadores`, `duracion`, `color`, `reglas[]`,
+     `asientos`, `opciones` y `opcionesPorDefecto`, `iniciar(jugadores, opciones)` → estado inicial
+     (con `phase` distinto de `lobby`). Opcionales: `alSalirJugador(estado, jugadores, uid)`,
+     `resumenEstado(estado)` y `entrarConLaPartidaEmpezada`.
+   - `index.jsx`: componente que recibe `{ net, code, room, uid, secret, ficha, onVolverALaSala }`.
+2. Regístralo en `src/juegos/catalogo.js`.
+
+Tipos de asiento:
+
+```js
+asientos: { tipo: 'equipos', equipos: ['A', 'B'], min: 2, max: 5 }
+asientos: { tipo: 'individual', min: 3, max: 8 }
+asientos: { tipo: 'duelo' }
+```
+
+### Datos de una sala y seguridad
+
+```
+rooms/{CODIGO}/  game, host, createdAt, settings, players/{uid}, banned/{uid}, state, public/…
+secrets/{CODIGO}/{uid}     zona privada de cada jugador (solo la lee él)
+lobby/{uid}                conectados a la biblioteca
+members/{uid}              socios (admins): se dan de alta a mano en la consola
+```
+
+- Solo los **socios** abren salas, expulsan y cierran salas.
+- Cada jugador escribe solo su asiento y su zona privada.
+- `state` lo modifican los jugadores sentados con funciones puras del juego (transacciones).
+- Para revelar información oculta, el juego pone en `state.authority` el uid de quien puede
+  publicarla en `rooms/{CODIGO}/public/…` (en Triangulación, el Insider del turno).
+
+## Dar de alta a un admin
+
+1. Firebase → Authentication → Usuarios → **Agregar usuario** (correo real o `nombre@biblioteca.local`
+   y contraseña; con el segundo, en la biblioteca basta con escribir `nombre`).
+2. Copia su **UID** y añádelo en Realtime Database → `members` → `UID: "Nombre"`.
 
 ## Desarrollo
 
 ```bash
 npm install
-npm run dev
-npm run build
+npm run dev              # http://localhost:5173/  (añade ?demo para jugar en local sin Firebase)
+npm run test:rules       # reglas de seguridad
+npm run build && npx vite preview --port 4175
+python tests/partida_demo.py http://localhost:4175/   # recorrido completo con 5 pestañas
 ```
 
-Cada push a `main` se publica con GitHub Actions.
+En modo demo cada pestaña es una persona, y se entra como admin con cualquier usuario y la
+contraseña `demo`. Con Firebase real, `?pestana` hace que cada pestaña sea un usuario distinto.
+
+Cada `push` a `main` comprueba las reglas, compila y publica en GitHub Pages.

@@ -1,2 +1,4 @@
 import { defineConfig } from 'vite';
-export default defineConfig({ base: './', build: { target: 'es2020' } });
+import preact from '@preact/preset-vite';
+
+export default defineConfig({ base: './', plugins: [preact()], build: { target: 'es2020' } });

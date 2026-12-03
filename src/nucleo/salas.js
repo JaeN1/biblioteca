@@ -1,0 +1,84 @@
+// Acciones comunes sobre salas (iguales para todos los juegos).
+// Las reglas de la base de datos deciden quién puede hacer cada cosa.
+import { hayHueco, sePuedeLanzar } from './asientos.js';
+
+export const CODE_RE = /^[A-HJKMNP-Z2-9]{6}$/;
+const ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+export const newCode = () => [...crypto.getRandomValues(new Uint32Array(6))].map((n) => ALPHABET[n % ALPHABET.length]).join('');
+export const cleanCode = (s) => (s || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+export const cleanName = (s) => (s || '').trim().replace(/\s+/g, ' ').slice(0, 20);
+export const phaseOf = (room) => room?.state?.phase || 'lobby';
+
+export async function abrirSala(net, ficha) {
+  for (let i = 0; i < 6; i++) {
+    const code = newCode();
+    const res = await net.transaction(`rooms/${code}/host`, (cur) => (cur === null ? net.uid : undefined));
+    if (!res.committed) continue;
+    await net.update({
+      [`rooms/${code}/game`]: ficha.id,
+      [`rooms/${code}/createdAt`]: net.stamp(),
+      [`rooms/${code}/settings`]: ficha.opcionesPorDefecto || null,
+      [`rooms/${code}/state`]: { phase: 'lobby' },
+    });
+    return code;
+  }
+  throw new Error('No se pudo abrir la sala. Inténtalo otra vez.');
+}
+
+// Sentarse (o cambiar de grupo). Solo se puede estar sentado en una sala que aún no ha empezado.
+export async function sentarse(net, rooms, code, ficha, grupo, name) {
+  const room = rooms[code];
+  if (!room) throw new Error('Esa sala ya no existe.');
+  if (room.banned?.[net.uid]) throw new Error('Te han expulsado de esta sala.');
+  const me = room.players?.[net.uid];
+  if (me?.team === grupo) return;
+  if (!hayHueco(room.players, ficha, grupo)) throw new Error('No quedan asientos libres ahí.');
+  if (phaseOf(room) !== 'lobby' && !ficha.entrarConLaPartidaEmpezada) throw new Error('La partida ya ha empezado.');
+  const updates = {};
+  for (const [c, r] of Object.entries(rooms)) {
+    if (c !== code && r?.players?.[net.uid] && phaseOf(r) === 'lobby') updates[`rooms/${c}/players/${net.uid}`] = null;
+  }
+  if (me) updates[`rooms/${code}/players/${net.uid}/team`] = grupo;
+  else updates[`rooms/${code}/players/${net.uid}`] = { name: cleanName(name), team: grupo, joinedAt: net.stamp(), online: true };
+  await net.update(updates);
+}
+
+export const levantarse = (net, code) => net.remove(`rooms/${code}/players/${net.uid}`);
+
+export const cambiarOpcion = (net, code, key, value) => net.set(`rooms/${code}/settings/${key}`, value);
+
+export async function lanzar(net, code, room, ficha) {
+  const res = await net.transaction(`rooms/${code}/state`, (cur) => {
+    if (cur?.phase && cur.phase !== 'lobby') return undefined;
+    if (!sePuedeLanzar(room.players, ficha)) return undefined;
+    return ficha.iniciar(room.players, { ...(ficha.opcionesPorDefecto || {}), ...(room.settings || {}) });
+  });
+  if (!res.committed) throw new Error('No se pudo lanzar: revisa que haya jugadores suficientes.');
+}
+
+export const volverALaSala = (net, code) => net.set(`rooms/${code}/state`, { phase: 'lobby' });
+
+export function cerrarSalas(net, codes) {
+  const updates = {};
+  for (const c of codes) { updates[`rooms/${c}`] = null; updates[`secrets/${c}`] = null; }
+  return net.update(updates);
+}
+
+export function expulsar(net, code, room, ficha, uid) {
+  const rest = { ...room.players };
+  delete rest[uid];
+  const updates = { [`rooms/${code}/players/${uid}`]: null, [`rooms/${code}/banned/${uid}`]: true };
+  // Cada juego decide si hay que rehacer algo (p. ej. en Triangulación, si se va el Insider)
+  const fixed = ficha.alSalirJugador?.(room.state, rest, uid);
+  if (fixed) updates[`rooms/${code}/state`] = fixed;
+  return net.update(updates);
+}
+
+export function haceCuanto(ts) {
+  if (!ts) return '';
+  const rtf = new Intl.RelativeTimeFormat('es', { numeric: 'auto' });
+  const min = Math.round((ts - Date.now()) / 60000);
+  if (Math.abs(min) < 60) return rtf.format(min, 'minute');
+  const h = Math.round(min / 60);
+  return Math.abs(h) < 48 ? rtf.format(h, 'hour') : rtf.format(Math.round(h / 24), 'day');
+}
