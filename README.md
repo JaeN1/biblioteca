@@ -1,12 +1,18 @@
 # Biblioteca de juegos
 
-Web estática con acceso de socios: eliges un juego y creas la sala. Publicada en
-<https://jaen1.github.io/biblioteca/>.
+La sala de estar común de los juegos: <https://jaen1.github.io/biblioteca/>
 
-- Usa el mismo proyecto de Firebase que los juegos (`triangulacion-bb1cb`) y el mismo dominio,
-  así que la sesión iniciada aquí la reconocen los juegos.
-- **Solo los socios crean salas.** No basta con tener cuenta: las reglas de la base de datos exigen
-  estar en `members/{uid}`. Los invitados entran a las partidas sin cuenta, con el enlace o el código.
+1. Cualquiera entra poniendo **su nombre**, sin cuenta (sesión anónima de Firebase).
+2. Arriba se ve quién está **conectado** y qué hace: en espera, mirando un juego o sentado en una sala.
+3. Cada juego se abre en una ventana con su descripción y sus reglas.
+4. El organizador pulsa **Acceso admin** e inicia sesión con su usuario de socio.
+5. El admin **abre una sala** de un juego; aparece en «Salas», debajo de los conectados.
+6. Los jugadores **se sientan** en el equipo A o B (se pueden cambiar o levantar).
+7. El admin ajusta las opciones y pulsa **Lanzar partida**: todos los sentados pasan al juego a la vez.
+
+El admin también puede cerrar salas (una a una o las que no tienen a nadie conectado), expulsar
+jugadores y preparar otra partida en la misma sala cuando termina. Todo esto lo controlan las
+reglas de la base de datos (`database.rules.json` del repositorio `triangulacion`), no solo la web.
 
 ## Dar de alta a un socio
 
@@ -21,21 +27,9 @@ Para quitar a alguien, borra su entrada de `members` (o desactiva el usuario).
 Si alguien entra con una cuenta que no está en `members`, la biblioteca le muestra su UID para que
 se lo pase al administrador.
 
-## Panel de salas
-
-Debajo del catálogo, los socios ven las salas abiertas en tiempo real: fase, ronda, marcador y
-jugadores (conectados o no). Desde ahí se puede:
-
-- **Cerrar sala**: se borra para todos, junto con sus pistas secretas. Los jugadores ven «Sala cerrada».
-- **Cerrar las salas sin nadie conectado**: limpieza rápida.
-- **Expulsar** a un jugador: sale de la sala y no puede volver a entrar en ella. Si era el Insider de la
-  ronda en curso, la ronda vuelve a empezar con otro Insider (las cartas se reparten de nuevo).
-
-Las acciones piden pulsar dos veces para confirmar. Las reglas de la base de datos solo las permiten a socios.
-
 ## Añadir un juego
 
-Edita `src/games.js`. El juego recibe `?crear` en la URL y crea la sala con la sesión iniciada.
+Edita `src/games.js` (ficha, reglas, límites por equipo y opciones). `src/logic.js` replica el arranque de la partida de Triangulación; un juego nuevo necesitará su propia versión.
 
 ## Desarrollo
 
