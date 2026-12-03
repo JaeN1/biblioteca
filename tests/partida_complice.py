@@ -70,7 +70,7 @@ with sync_playwright() as pw:
     ana.locator('.af-chip', has_text='Animales').click(); ana.fill('input[name=titulo]', 'Pulpo')
     ana.get_by_role('button', name='Repartir cartas').click()
     roles = {n: card_text(P[n]) for n in NAMES}
-    fake = next(n for n, t in roles.items() if 'artista falso' in t.lower() and n != 'Ana')
+    fake = next(n for n, t in roles.items() if 'eres el artista falso' in t.lower() and n != 'Ana')
     acc = next(n for n, t in roles.items() if 'eres el cómplice' in t.lower())
     assert acc != fake and 'Pulpo' in roles[acc] and fake in roles[acc], roles[acc]
     assert acc in roles[fake] and 'Pulpo' not in roles[fake], roles[fake]
@@ -107,7 +107,7 @@ with sync_playwright() as pw:
     beto.get_by_role('button', name=re.compile('Sacar uno del mazo')).click()
     beto.get_by_role('button', name='Repartir cartas').click()
     roles = {n: card_text(P[n]) for n in NAMES}
-    fake = next(n for n, t in roles.items() if 'artista falso' in t.lower() and n != 'Beto')
+    fake = next(n for n, t in roles.items() if 'eres el artista falso' in t.lower() and n != 'Beto')
     acc = next(n for n, t in roles.items() if 'eres el cómplice' in t.lower())
     artists = {n: P[n] for n in NAMES if n != 'Beto'}
     draw_round(artists, 8)

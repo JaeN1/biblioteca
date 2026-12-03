@@ -80,7 +80,7 @@ with sync_playwright() as pw:
     ana.get_by_role('button', name='Repartir cartas').click()
 
     roles = {n: card_text(P[n]) for n in NAMES}
-    fakes = [n for n, t in roles.items() if 'artista falso' in t.lower() and n != 'Ana']
+    fakes = [n for n, t in roles.items() if 'eres el artista falso' in t.lower() and n != 'Ana']
     assert len(fakes) == 1, roles
     fake = fakes[0]
     assert 'León' in roles['Ana'] and fake in roles['Ana'], roles['Ana']  # la Maestra sabe quién es
@@ -120,7 +120,7 @@ with sync_playwright() as pw:
     title2 = beto.input_value('input[name=titulo]'); assert title2
     beto.get_by_role('button', name='Repartir cartas').click()
     roles2 = {n: card_text(P[n]) for n in NAMES}
-    fake2 = next(n for n, t in roles2.items() if 'artista falso' in t.lower() and n != 'Beto')
+    fake2 = next(n for n, t in roles2.items() if 'eres el artista falso' in t.lower() and n != 'Beto')
     artists2 = {n: P[n] for n in NAMES if n != 'Beto'}
     draw_round(artists2, 8)
     inocente = next(n for n in artists2 if n != fake2)
@@ -145,7 +145,7 @@ with sync_playwright() as pw:
         expect(Q[n].locator('.room.room-open .seat-J')).to_contain_text(n)
     room2.locator('[data-act=launch]').click()
     roles3 = {n: card_text(Q[n]) for n in Q}
-    f3 = [n for n, t in roles3.items() if 'artista falso' in t.lower()]
+    f3 = [n for n, t in roles3.items() if 'eres el artista falso' in t.lower()]
     assert len(f3) == 1, roles3
     titles = {t.split('\n')[1] for n, t in roles3.items() if n not in f3}
     assert len(titles) == 1, roles3
