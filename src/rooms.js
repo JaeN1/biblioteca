@@ -80,7 +80,7 @@ export function mountRooms(db, el, gameUrl) {
       <div class="rooms-head">
         <h2>Salas abiertas <small>${list.length}</small></h2>
         ${idle.length ? `<button class="btn btn-small ${pending?.key === 'idle' ? 'danger' : ''}" data-act="idle">
-          ${pending?.key === 'idle' ? `¿Cerrar ${idle.length}? Pulsa otra vez` : `Cerrar las ${idle.length} sin nadie conectado`}</button>` : ''}
+          ${pending?.key === 'idle' ? `¿Cerrar ${idle.length === 1 ? '1 sala' : `${idle.length} salas`}? Pulsa otra vez` : (idle.length === 1 ? 'Cerrar la sala sin nadie conectado' : `Cerrar las ${idle.length} salas sin nadie conectado`)}</button>` : ''}
       </div>
       ${error ? `<p class="error">${esc(error)}</p>` : ''}
       ${!list.length ? '<p class="hint">No hay ninguna sala abierta ahora mismo.</p>' : ''}
