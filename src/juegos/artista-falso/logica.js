@@ -6,10 +6,15 @@
 // Quien reparte (state.dealer) escribe a cada jugador su carta en secrets/{sala}/{uid}:
 //   artista → { key, role: 'artist', category, title, idx }
 //   falso   → { key, role: 'fake', category }
-//   Maestro → { key, role: 'qm', category, title, idx, fake }
-// Al contar los votos, el propio móvil del falso (o el del Maestro) lo desvela.
+//   cómplice → { key, role: 'accomplice', category, title, idx, fake }   (variante «El cómplice»)
+//   Maestro → { key, role: 'qm', category, title, idx, fake, accomplice }
+// El falso recibe además `accomplice` si lo hay. Al contar los votos, un móvil que conoce los papeles
+// (el del falso, el del cómplice o el del Maestro) los desvela.
 
-export const DEFAULT_SETTINGS = { autoTitulo: false, vueltas: 2, target: 5 };
+export const DEFAULT_SETTINGS = { autoTitulo: false, complice: false, vueltas: 2, target: 5 };
+
+// Con cómplice hacen falta al menos 4 artistas (falso, cómplice y dos más); si no, la ronda se juega sin él
+export const MIN_ARTISTAS_COMPLICE = 4;
 
 // Rotuladores (un color por jugador; máx. 10 jugadores)
 export const COLORES = [
@@ -42,19 +47,6 @@ export const lap = (s) => Math.floor((s.turnIdx ?? 0) / Math.max(1, orderOf(s).l
 export const colorOf = (s, uid) => COLORES[(s?.colors?.[uid] ?? 0) % COLORES.length];
 export const nameOf = (s, players, uid) => players?.[uid]?.name || s?.names?.[uid] || '¿?';
 export const winnersOf = (s) => (s?.winners ? s.winners.split(',') : []);
-
-// Recuento de votos: { tally: {uid: n}, leaders: [uid…] }
-export function countVotes(s) {
-  const tally = {};
-  for (const [voter, target] of Object.entries(s.votes || {})) {
-    if (orderOf(s).includes(voter) && orderOf(s).includes(target)) tally[target] = (tally[target] || 0) + 1;
-  }
-  const max = Math.max(0, ...Object.values(tally));
-  const leaders = max ? Object.keys(tally).filter((u) => tally[u] === max) : [];
-  return { tally, leaders };
-}
-
-export const allVoted = (s) => orderOf(s).every((u) => s.votes?.[u]);
 
 // ---------- ronda ----------
 
@@ -110,11 +102,11 @@ export function claimDeal(s, uid) {
 }
 
 // Tras escribir las cartas secretas, quien reparte abre la ronda de dibujo
-export function startDrawing(s, uid, category) {
+export function startDrawing(s, uid, category, complice = false) {
   if (!s || (s.phase !== 'title' && s.phase !== 'deal') || s.dealer !== uid) return undefined;
   const order = orderOf(s);
   if (!order.length) return undefined;
-  return { ...s, phase: 'draw', category: String(category || '').slice(0, 40), turnIdx: 0, turn: order[0], votes: null };
+  return { ...s, phase: 'draw', category: String(category || '').slice(0, 40), turnIdx: 0, turn: order[0], votes: null, complice: !!complice };
 }
 
 // El que tiene el turno ha hecho su trazo (o alguien salta el turno de un desconectado)
@@ -125,59 +117,101 @@ export function advanceTurn(s, n) {
   return { ...s, turnIdx: next, turn: orderOf(s)[next % orderOf(s).length] };
 }
 
-// Cada artista señala a quien cree que es el falso (puede cambiar hasta que voten todos)
+// ---------- votaciones ----------
+// 1.ª votación (votes): todos los artistas buscan al falso.
+// 2.ª votación (votes2, solo con cómplice y si el falso acierta el título): todos menos el falso buscan al cómplice.
+
+export const voteKey = (s) => (s?.phase === 'vote2' || s?.phase === 'reveal2' ? 'votes2' : 'votes');
+export const votersOf = (s) => (voteKey(s) === 'votes2' ? orderOf(s).filter((u) => u !== s.fake) : orderOf(s));
+export const candidatesOf = (s, uid) => votersOf(s).filter((u) => u !== uid);
+
+export function countVotes(s, key = voteKey(s)) {
+  const voters = key === 'votes2' ? orderOf(s).filter((u) => u !== s.fake) : orderOf(s);
+  const tally = {};
+  for (const [voter, target] of Object.entries(s[key] || {})) {
+    if (voters.includes(voter) && voters.includes(target)) tally[target] = (tally[target] || 0) + 1;
+  }
+  const max = Math.max(0, ...Object.values(tally));
+  const leaders = max ? Object.keys(tally).filter((u) => tally[u] === max) : [];
+  return { tally, leaders };
+}
+
+export const allVoted = (s) => votersOf(s).every((u) => s[voteKey(s)]?.[u]);
+
+// Cada uno señala a quien cree (puede cambiar hasta que voten todos)
 export function vote(s, uid, target) {
-  if (!s || s.phase !== 'vote') return undefined;
-  const order = orderOf(s);
-  if (!order.includes(uid) || !order.includes(target) || uid === target) return undefined;
-  const next = { ...s, votes: { ...(s.votes || {}), [uid]: target } };
-  return allVoted(next) ? { ...next, phase: 'reveal' } : next;
+  if (!s || (s.phase !== 'vote' && s.phase !== 'vote2')) return undefined;
+  const voters = votersOf(s);
+  if (!voters.includes(uid) || !voters.includes(target) || uid === target) return undefined;
+  const key = voteKey(s);
+  const next = { ...s, [key]: { ...(s[key] || {}), [uid]: target } };
+  return allVoted(next) ? { ...next, phase: s.phase === 'vote' ? 'reveal' : 'reveal2' } : next;
 }
 
 // El Maestro o el organizador cierran la votación si alguien no vota (p. ej. desconectado)
 export function closeVotes(s) {
-  if (!s || s.phase !== 'vote' || !Object.keys(s.votes || {}).length) return undefined;
-  return { ...s, phase: 'reveal' };
+  if (!s || (s.phase !== 'vote' && s.phase !== 'vote2') || !Object.keys(s[voteKey(s)] || {}).length) return undefined;
+  return { ...s, phase: s.phase === 'vote' ? 'reveal' : 'reveal2' };
 }
 
-// Lo ejecuta el móvil del falso (o el del Maestro, que también lo sabe) al cerrar la votación
-export function resolveVotes(s, uid, fake) {
-  if (!s || s.phase !== 'reveal' || !orderOf(s).includes(fake)) return undefined;
-  if (uid !== fake && uid !== s.qm) return undefined;
-  const { leaders } = countVotes(s);
-  const caught = leaders.length === 1 && leaders[0] === fake;
-  const st = { ...s, fake };
-  return caught ? { ...st, phase: 'guess' } : finishRound(st, 'escapa');
+// ---------- desvelar (lo hace un móvil que conoce los papeles: el falso, el cómplice o el Maestro) ----------
+// `roles` = { fake, accomplice } tal y como los conoce ese móvil
+
+const knows = (s, uid, roles) => uid === roles.fake || uid === s.qm || (roles.accomplice && uid === roles.accomplice);
+
+// Fin de la 1.ª votación
+export function resolveVotes(s, uid, roles) {
+  if (!s || s.phase !== 'reveal' || !orderOf(s).includes(roles?.fake) || !knows(s, uid, roles)) return undefined;
+  const { leaders } = countVotes(s, 'votes');
+  const caught = leaders.length === 1 && leaders[0] === roles.fake;
+  const st = { ...s, fake: roles.fake };
+  return caught ? { ...st, phase: 'guess' } : finishRound(st, 'escapa', { accomplice: roles.accomplice });
 }
 
 // Pillado: dice el título en voz alta y cualquiera que lo conoce marca si ha acertado
 export function judgeFake(s, uid, correct, title, idx) {
   if (!s || s.phase !== 'guess' || uid === s.fake) return undefined;
   if (!orderOf(s).includes(uid) && uid !== s.qm) return undefined;
-  return finishRound({ ...s, judgedBy: uid }, correct ? 'adivina' : 'pillado', title, idx);
+  const st = { ...s, judgedBy: uid };
+  if (!s.complice) return finishRound(st, correct ? 'adivina' : 'pillado', { title, idx });
+  // Con cómplice: hay que saber quién es antes de repartir puntos (y si acierta, se le busca)
+  return { ...st, phase: correct ? 'vote2' : 'settle', guessed: !!correct, saidTitle: title || null, saidIdx: Number.isInteger(idx) ? idx : null, votes2: null };
 }
 
-export const OUTCOMES = ['escapa', 'adivina', 'pillado'];
+// Fin de la ronda con cómplice: tras fallar el título (settle) o tras la 2.ª votación (reveal2)
+export function settleAccomplice(s, uid, roles) {
+  if (!s || (s.phase !== 'settle' && s.phase !== 'reveal2') || !s.complice) return undefined;
+  if (roles?.fake !== s.fake || !orderOf(s).includes(roles.accomplice) || !knows(s, uid, roles)) return undefined;
+  const opts = { title: s.saidTitle, idx: s.saidIdx, accomplice: roles.accomplice };
+  if (s.phase === 'settle') return finishRound(s, 'pillado', opts);
+  const { leaders } = countVotes(s, 'votes2');
+  const caught = leaders.length === 1 && leaders[0] === roles.accomplice;
+  return finishRound(s, caught ? 'complicePillado' : 'adivina', opts);
+}
 
-function finishRound(s, outcome, title = null, idx = null) {
+export const OUTCOMES = ['escapa', 'adivina', 'pillado', 'complicePillado'];
+
+function finishRound(s, outcome, { title = null, idx = null, accomplice = null } = {}) {
   const score = { ...(s.score || {}) };
   const gained = {};
   const add = (u, n) => { if (u) { score[u] = (score[u] || 0) + n; gained[u] = n; } };
-  if (outcome === 'pillado') {
-    for (const u of orderOf(s)) if (u !== s.fake) add(u, 1);
+  if (outcome === 'pillado' || outcome === 'complicePillado') {
+    for (const u of orderOf(s)) if (u !== s.fake && u !== accomplice) add(u, 1);
   } else {
     add(s.fake, 2);
+    add(accomplice, 2);
     add(s.qm, 2);
   }
-  const { tally } = countVotes(s);
   const result = {
     rk: roundKey(s),
     outcome,
     fake: s.fake,
+    accomplice: accomplice || null,
     qm: s.qm || null,
     category: s.category || null,
     title: title || null,
-    tally,
+    tally: countVotes(s, 'votes').tally,
+    tally2: s.votes2 ? countVotes(s, 'votes2').tally : null,
     gained,
     judgedBy: s.judgedBy || null,
   };
@@ -193,6 +227,8 @@ function finishRound(s, outcome, title = null, idx = null) {
     history,
     turn: null,
     judgedBy: null,
+    saidTitle: null,
+    saidIdx: null,
   }, title, idx);
 }
 
@@ -220,9 +256,11 @@ export function nextRound(s, players) {
   return setupRound(s, players, (s.round || 1) + 1);
 }
 
+export const EN_RONDA = ['title', 'deal', 'draw', 'vote', 'reveal', 'guess', 'settle', 'vote2', 'reveal2'];
+
 // Si sale (o expulsan) a alguien que juega la ronda, la ronda vuelve a empezar sin él
 export function afterPlayerLeft(s, players, uid) {
-  if (!s || !['title', 'deal', 'draw', 'vote', 'reveal', 'guess'].includes(s.phase)) return null;
+  if (!s || !EN_RONDA.includes(s.phase)) return null;
   if (!orderOf(s).includes(uid) && s.qm !== uid) return null;
   return setupRound(s, players, s.round || 1, (s.retry || 0) + 1);
 }

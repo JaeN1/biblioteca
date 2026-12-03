@@ -389,7 +389,7 @@ body.modo-pantalla .demo-note { display: none; }
 
 .af-resultado { border-top: 5px solid var(--line); }
 .af-escapa, .af-adivina { border-top-color: var(--bad); }
-.af-pillado { border-top-color: var(--good); }
+.af-pillado, .af-complicePillado { border-top-color: var(--good); }
 .af-pillado-card { border-top: 5px solid var(--accent); }
 
 .af-galeria h2 { margin: 6px 0 10px; }

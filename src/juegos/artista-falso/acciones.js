@@ -19,16 +19,18 @@ export function myCard(secret, s) {
 export async function deal(net, code, s, { category, title, idx = -1 }) {
   const order = L.orderOf(s);
   const fake = elegirAlAzar(order);
+  const resto = order.filter((u) => u !== fake);
+  const accomplice = s.cfg?.complice && order.length >= L.MIN_ARTISTAS_COMPLICE ? elegirAlAzar(resto) : null;
   const key = L.roundKey(s);
   const updates = {};
   for (const u of order) {
-    updates[`secrets/${code}/${u}`] = u === fake
-      ? { key, role: 'fake', category }
+    updates[`secrets/${code}/${u}`] = u === fake ? { key, role: 'fake', category, accomplice }
+      : u === accomplice ? { key, role: 'accomplice', category, title, idx, fake }
       : { key, role: 'artist', category, title, idx };
   }
-  if (s.qm) updates[`secrets/${code}/${s.qm}`] = { key, role: 'qm', category, title, idx, fake };
+  if (s.qm) updates[`secrets/${code}/${s.qm}`] = { key, role: 'qm', category, title, idx, fake, accomplice };
   await net.update(updates);
-  return tx(net, code, (cur) => (cur && L.roundKey(cur) === key ? L.startDrawing(cur, net.uid, category) : undefined));
+  return tx(net, code, (cur) => (cur && L.roundKey(cur) === key ? L.startDrawing(cur, net.uid, category, !!accomplice) : undefined));
 }
 
 // Sin Maestro: el primer móvil que lo consigue reparte un título del mazo
@@ -56,9 +58,23 @@ export const skipTurn = (net, code, n) => tx(net, code, (cur) => L.advanceTurn(c
 export const vote = (net, code, target) => tx(net, code, (cur) => L.vote(cur, net.uid, target));
 export const closeVotes = (net, code) => tx(net, code, (cur) => L.closeVotes(cur));
 
+// Papeles que conoce este móvil (o null si no conoce al falso)
+export function rolesOf(card, uid) {
+  if (!card) return null;
+  if (card.role === 'fake') return { fake: uid, accomplice: card.accomplice || null };
+  if (card.role === 'accomplice') return { fake: card.fake, accomplice: uid };
+  if (card.role === 'qm' && card.fake) return { fake: card.fake, accomplice: card.accomplice || null };
+  return null;
+}
+
 export function resolveVotes(net, code, card) {
-  const fake = card.role === 'fake' ? net.uid : card.fake;
-  return tx(net, code, (cur) => (cur && L.roundKey(cur) === card.key ? L.resolveVotes(cur, net.uid, fake) : undefined));
+  const roles = rolesOf(card, net.uid);
+  return tx(net, code, (cur) => (cur && L.roundKey(cur) === card.key ? L.resolveVotes(cur, net.uid, roles) : undefined));
+}
+
+export function settleAccomplice(net, code, card) {
+  const roles = rolesOf(card, net.uid);
+  return tx(net, code, (cur) => (cur && L.roundKey(cur) === card.key ? L.settleAccomplice(cur, net.uid, roles) : undefined));
 }
 
 export const judgeFake = (net, code, correct, card) =>
