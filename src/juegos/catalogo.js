@@ -4,8 +4,9 @@ import artistaFalso from './artista-falso/ficha.js';
 import wavelength from './wavelength/ficha.js';
 import seasOfStrife from './seas-of-strife/ficha.js';
 import theMind from './the-mind/ficha.js';
+import secretHitler from './secret-hitler/ficha.js';
 
-export const FICHAS = [triangulacion, artistaFalso, wavelength, seasOfStrife, theMind];
+export const FICHAS = [triangulacion, artistaFalso, wavelength, seasOfStrife, theMind, secretHitler];
 
 // Las pantallas de cada juego se cargan solo al entrar en una partida suya
 const CARGADORES = {
@@ -14,6 +15,7 @@ const CARGADORES = {
   wavelength: () => import('./wavelength/index.jsx'),
   'seas-of-strife': () => import('./seas-of-strife/index.jsx'),
   'the-mind': () => import('./the-mind/index.jsx'),
+  'secret-hitler': () => import('./secret-hitler/index.jsx'),
 };
 
 // Portadas para el carrusel: basta con dejar `portada.jpg` (o .png / .webp) en la carpeta del juego

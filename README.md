@@ -53,6 +53,8 @@ src/
       ficha.js, logica.js (reglas puras), acciones.js, index.jsx (juego y tablero)
     the-mind/              cooperativo sin hablar (de Wolfgang Warsch); cada móvil avisa solo de los errores
       ficha.js, logica.js (reglas puras), acciones.js, index.jsx (juego y tablero)
+    secret-hitler/         roles ocultos (CC BY-NC-SA 4.0); un «máster» (la tele o el primer móvil) guarda roles y mazo
+      ficha.js, logica.js (reglas puras), maestro.js (roles, mazo y respuestas), acciones.js, index.jsx (juego y tablero)
 database.rules.json        reglas de seguridad (protegen todo)
 tests/                     reglas (npm run test:rules) y recorrido completo en modo demo
 ```
