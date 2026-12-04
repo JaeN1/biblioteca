@@ -2,14 +2,16 @@
 import triangulacion from './triangulacion/ficha.js';
 import artistaFalso from './artista-falso/ficha.js';
 import wavelength from './wavelength/ficha.js';
+import seasOfStrife from './seas-of-strife/ficha.js';
 
-export const FICHAS = [triangulacion, artistaFalso, wavelength];
+export const FICHAS = [triangulacion, artistaFalso, wavelength, seasOfStrife];
 
 // Las pantallas de cada juego se cargan solo al entrar en una partida suya
 const CARGADORES = {
   triangulacion: () => import('./triangulacion/index.jsx'),
   'artista-falso': () => import('./artista-falso/index.jsx'),
   wavelength: () => import('./wavelength/index.jsx'),
+  'seas-of-strife': () => import('./seas-of-strife/index.jsx'),
 };
 
 // Las salas antiguas no guardaban `game`: eran todas de Triangulación

@@ -49,6 +49,8 @@ src/
     wavelength/            dial compartido por equipos (basado en «Wavelength»); el objetivo vive en el secreto del Psíquico
       ficha.js, logica.js (reglas puras), acciones.js, palabras.js (mazo de títulos),
       Lienzo.jsx (cuadro compartido), componentes.jsx, pantallas.jsx, index.jsx (juego y tablero)
+    seas-of-strife/        bazas al revés (reglas «Strife» del autor); cada mano vive en el secreto de su jugador
+      ficha.js, logica.js (reglas puras), acciones.js, index.jsx (juego y tablero)
 database.rules.json        reglas de seguridad (protegen todo)
 tests/                     reglas (npm run test:rules) y recorrido completo en modo demo
 ```
@@ -88,7 +90,8 @@ members/{uid}              socios (admins): se dan de alta a mano en la consola
 - Para revelar información oculta, el juego pone en `state.authority` el uid de quien puede
   publicarla en `rooms/{CODIGO}/public/…` (en Triangulación, el Insider del turno).
 - Para repartir cartas ocultas, el juego pone en `state.dealer` el uid de quien reparte: puede **escribir**
-  (no leer) la zona privada de cada jugador (en Artista falso, el Maestro o el móvil que reparte sin Maestro).
+  (no leer) la zona privada de cada jugador (en Artista falso, el Maestro o el móvil que reparte sin Maestro;
+  en Seas of Strife, el primer móvil que pide repartir la ronda).
 - `state.turn` es el uid de quien tiene el turno: solo él añade jugadas en `jugadas/{CODIGO}/{ronda}/t{n}`
   (sin poder cambiar las anteriores) y su trazo en directo en `jugadas/{CODIGO}/live`.
 
@@ -104,7 +107,7 @@ members/{uid}              socios (admins): se dan de alta a mano en la consola
 npm install
 npm run dev              # http://localhost:5173/  (añade ?demo para jugar en local sin Firebase)
 npm run test:rules       # reglas de seguridad
-npm run test:logica      # reglas de Artista falso y Wavelength (funciones puras)
+npm run test:logica      # reglas de Artista falso, Wavelength y Seas of Strife (funciones puras)
 npm run build && npx vite preview --port 4175
 python tests/partida_demo.py http://localhost:4175/   # recorrido completo con 5 pestañas
 python tests/partida_dos_moviles.py http://localhost:4175/   # un móvil por equipo
@@ -113,6 +116,7 @@ python tests/partida_pantalla.py http://localhost:4175/     # pantallas (tele / 
 python tests/partida_artista.py http://localhost:4175/      # Artista falso: 2 rondas con Maestro y una sin él
 python tests/partida_complice.py http://localhost:4175/     # Artista falso, variante «El cómplice»
 python tests/partida_wavelength.py http://localhost:4175/   # Wavelength: 2 contra 2 con tele
+python tests/partida_seas.py http://localhost:4175/         # Seas of Strife: una ronda entera a 4 con tele
 ```
 
 En modo demo cada pestaña es una persona, y se entra como admin con cualquier usuario y la
