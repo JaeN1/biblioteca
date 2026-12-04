@@ -7,6 +7,7 @@ import { Biblioteca } from './biblioteca/Biblioteca.jsx';
 import { Sala } from './sala/Sala.jsx';
 import { useRecolocar } from './sala/CambiarJuego.jsx';
 import { Pantalla } from './sala/Pantalla.jsx';
+import { Tele } from './sala/Tele.jsx';
 
 const NAME_KEY = 'biblioteca-nombre';
 const AUTH_ERRORS = {
@@ -23,7 +24,9 @@ function parseRoute() {
   if (m) return { sala: cleanCode(m[1]) };
   const t = h.match(/^pantalla\/([A-Za-z0-9]{6})/);
   if (t) return { pantalla: cleanCode(t[1]) };
+  if (/^tv\/?$/i.test(h)) return { tv: true };
   if (/^[A-Za-z0-9]{6}$/.test(h)) return { sala: cleanCode(h) }; // enlaces antiguos #CODIGO
+  if (!h && /\/tv\/?$/i.test(location.pathname)) return { tv: true }; // …/ludotecapp/tv
   return {};
 }
 
@@ -46,6 +49,8 @@ export function App() {
     window.addEventListener('hashchange', on);
     return () => window.removeEventListener('hashchange', on);
   }, []);
+  // La tele no tiene que escribir nombre: se llama «Tele»
+  useEffect(() => { if (route.tv && !name) { localStorage.setItem(NAME_KEY, 'Tele'); setName('Tele'); } }, [route.tv]);
   useEffect(() => {
     if (!net) return;
     if (!name && net.memberName) setName(net.memberName);
@@ -58,7 +63,7 @@ export function App() {
 
   // Estado que ven los demás en «Conectados»
   const myRoom = Object.entries(rooms || {}).find(([, r]) => r?.players?.[net?.uid]);
-  const status = route.pantalla ? `pantalla:${route.pantalla}`
+  const status = route.tv ? 'tele' : route.pantalla ? `pantalla:${route.pantalla}`
     : route.sala && rooms?.[route.sala]?.players?.[net?.uid] && phaseOf(rooms[route.sala]) !== 'lobby'
     ? `jugando:${route.sala}`
     : myRoom ? `sala:${myRoom[0]}` : viewing ? `viendo:${viewing}` : 'espera';
@@ -118,12 +123,14 @@ export function App() {
             : <button class="link" onClick={() => setLogin(true)}>Acceso admin</button>}
         </div>
       </header>
-      {route.pantalla
+      {route.tv
+        ? <Tele net={net} name={name} />
+        : route.pantalla
         ? <Pantalla net={net} code={route.pantalla} rooms={rooms || {}} loaded={rooms !== undefined} name={name} />
         : route.sala
         ? <Sala net={net} code={route.sala} rooms={rooms || {}} loaded={rooms !== undefined} name={name} />
         : <Biblioteca net={net} name={name} online={online} rooms={rooms || {}} onViewing={setViewing} />}
-      {route.pantalla && <BotonPantallaCompleta flotante />}
+      {(route.pantalla || route.tv) && <BotonPantallaCompleta flotante />}
       {login && <LoginModal net={net} rooms={rooms} presence={presence} onClose={() => setLogin(false)} />}
       {net.mode === 'demo' && <p class="demo-note">Modo demo: cada pestaña es una persona. Admin: cualquier usuario con la contraseña «demo».</p>}
     </>

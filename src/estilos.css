@@ -1060,3 +1060,11 @@ button.sf-carta.sel { transform: translateY(-10px); outline: 3px solid var(--acc
 .sf-tele-datos .sf-pila { justify-content: center; max-width: 12em; }
 .sf-mesa-redonda .mr-centro { width: 34%; }
 .sf-mesa-redonda .sf-titular { font-size: 1.1em; }
+
+/* ================= Tele sin emparejar (#/tv) ================= */
+.pair-tv { display: flex; gap: 8px; margin-top: 4px; }
+.pair-tv input { flex: 1; min-width: 0; font-family: ui-monospace, Menlo, monospace; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; }
+.pair-tv input::placeholder { font-family: inherit; font-weight: 400; font-size: .95rem; letter-spacing: normal; text-transform: none; }
+.tele-box { text-align: center; display: grid; gap: clamp(12px, 2vw, 28px); justify-items: center; }
+.tele .board-code { font-size: clamp(4rem, 16vw, 14rem); }
+.tele-help { margin: 0; max-width: 32ch; font-size: clamp(1.1rem, 2.2vw, 2.2rem); }

@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<title>LudotecAPP</title>
+<script>
+  // GitHub Pages: direcciones cortas para teclear en la tele.
+  // /ludotecapp/tv → /ludotecapp/#/tv (y en general /ludotecapp/X → /ludotecapp/#/X)
+  (function () {
+    var m = location.pathname.match(/^(\/[^/]+\/)(.*)$/);
+    var base = m ? m[1] : '/';
+    var resto = (m ? m[2] : location.pathname.slice(1)).replace(/\/+$/, '').toLowerCase();
+    location.replace(base + location.search + (resto ? '#/' + resto : location.hash));
+  })();
+</script>
+<p>Redirigiendo a <a href="./">LudotecAPP</a>…</p>
+</html>
