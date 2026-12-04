@@ -1060,3 +1060,91 @@ button.sf-carta.sel { transform: translateY(-10px); outline: 3px solid var(--acc
 .sf-tele-datos .sf-pila { justify-content: center; max-width: 12em; }
 .sf-mesa-redonda .mr-centro { width: 34%; }
 .sf-mesa-redonda .sf-titular { font-size: 1.1em; }
+
+/* ---------- Regicide ---------- */
+.rg { --rg-rojo: #b8322a; --rg-negro: #241d1a; --rg-papel: #f6efe1; }
+.rg-castillo { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; }
+.rg-c { min-width: 1.9em; padding: 2px 4px; border-radius: 6px; text-align: center; font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: .85rem;
+  background: var(--bg-2); border: 1px solid var(--line); color: var(--muted); }
+.rg-c.caido { background: #f6efe122; color: var(--muted); text-decoration: line-through; }
+.rg-c.actual { background: var(--rg-papel, #f6efe1); color: var(--rg-negro, #241d1a); border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+.rg-c.actual.roja { color: var(--rg-rojo, #b8322a); }
+.rg-castillo.grande .rg-c { font-size: clamp(1rem, 1.6vw, 1.6rem); }
+/* carta */
+.rg-carta { all: unset; box-sizing: border-box; position: relative; display: block; aspect-ratio: 5 / 7; width: 100%; min-width: 0;
+  container-type: inline-size; color: #241d1a; font-family: 'Fraunces', Georgia, serif; font-weight: 800; transition: transform .12s; }
+.rg-carta.roja { color: #b8322a; }
+button.rg-carta { cursor: pointer; }
+.rg-cara { position: absolute; inset: 0; overflow: hidden; border-radius: 9cqw; background: #f6efe1; border: 1px solid #d8ceba; box-shadow: 0 1px 0 #0004; }
+.rg-carta svg { fill: currentColor; }
+.rg-esquina { position: absolute; top: 7cqw; left: 8cqw; display: grid; justify-items: center; color: inherit; font-size: 26cqw; line-height: .95; }
+.rg-esquina i { font-style: normal; font-size: 22cqw; }
+.rg-centro { position: absolute; inset: 30cqw 4cqw 18cqw; display: grid; place-items: center; font-size: 62cqw; line-height: 1; }
+.rg-corona { position: absolute; top: 9cqw; right: 8cqw; width: 30cqw; height: 30cqw; color: #c39b2f; }
+.rg-pata { position: absolute; top: 10cqw; right: 9cqw; width: 26cqw; height: 26cqw; opacity: .75; }
+.rg-pie { position: absolute; left: 0; right: 0; bottom: 8cqw; text-align: center; font-family: system-ui, sans-serif; font-size: 11cqw; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; opacity: .8; }
+.rg-carta.figura .rg-cara { background: linear-gradient(#f6efe1, #efe2c4); }
+.rg-carta.bufon { color: #7cc242; }
+.rg-carta.bufon .rg-cara { background: #2b2540; border-color: #7cc242; }
+.rg-gorro { position: absolute; inset: 14cqw 14cqw 34cqw; width: 72cqw; height: 72cqw; }
+.rg-carta.bufon .rg-pie { color: #7cc242; opacity: 1; font-size: 14cqw; }
+button.rg-carta:not([disabled]) { transform: translateY(-4px); }
+button.rg-carta:not([disabled]) .rg-cara { box-shadow: 0 8px 14px #000a, 0 2px 0 #0005; }
+.rg-carta.off { filter: brightness(.7) saturate(.7); }
+button.rg-carta.sel { transform: translateY(-12px); outline: 3px solid var(--accent); outline-offset: 2px; }
+.rg-quien { font-family: system-ui, sans-serif; position: absolute; bottom: -20px; left: 50%; transform: translateX(-50%); font-size: .72rem; color: var(--muted); white-space: nowrap; }
+.rg-mini { display: inline-block; padding: 1px 5px; margin: 0 2px; border-radius: 5px; background: #f6efe1; color: #241d1a; font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: .9em; }
+.rg-mini.roja { color: #b8322a; }
+.rg-mini.bufon { background: #2b2540; color: #7cc242; }
+/* enemigo */
+.rg-enemigo { display: grid; grid-template-columns: 96px 1fr; gap: 14px; align-items: center; }
+.rg-stats { display: grid; gap: 6px; min-width: 0; }
+.rg-stats h2 { margin: 0; color: var(--text); font-size: 1.15rem; }
+.rg-stats p { margin: 0; }
+.rg-barra { height: 10px; border-radius: 99px; background: var(--bg-2); border: 1px solid var(--line); overflow: hidden; }
+.rg-barra span { display: block; height: 100%; width: var(--v); background: linear-gradient(90deg, #ff5c74, #ff8a5c); transition: width .3s; }
+.rg-cifras { display: flex; flex-wrap: wrap; gap: 4px 14px; font-variant-numeric: tabular-nums; }
+.rg-cifras em { color: var(--muted); font-style: normal; font-size: .85em; }
+.rg-inmune { font-size: .85rem; color: var(--muted); }
+.rg-inmune.anulada { color: #7cc242; }
+.rg-mazos { font-size: .85rem; }
+.rg-enemigo.grande { grid-template-columns: clamp(120px, 12vw, 200px) 1fr; font-size: clamp(1rem, 1.5vw, 1.6rem); background: var(--card); }
+.rg-enemigo.grande h2 { font-size: 1.3em; }
+.rg-enemigo.grande .rg-barra { height: .7em; }
+/* jugadas, mano y demás */
+.rg-jugadas h2, .rg-companeros h2 { margin: 0 0 6px; }
+.rg-jugadas ol, .rg-companeros ol, .rg-registro ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.rg-jugadas li { display: flex; justify-content: space-between; gap: 8px; }
+.rg-mano { display: grid; gap: 10px; }
+.rg-mano h2 { margin: 0; }
+.rg-mano.activa { border-color: var(--accent); }
+.rg-tetoca { color: var(--accent); }
+.rg-cartas { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.rg-cartas.mano { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; padding-top: 14px; }
+.rg-aviso { margin: 0; padding: 8px 10px; border-radius: 10px; background: #ff5c7418; border: 1px solid var(--bad); }
+.rg-ayuda { margin: 0; font-size: .92rem; padding: 8px 10px; border-radius: 10px; background: #ffd16614; border: 1px dashed var(--accent); }
+.rg-elegir { display: grid; gap: 8px; }
+.rg-elegir p { margin: 0; }
+.rg-botones { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.rg-companeros li { display: flex; justify-content: space-between; padding: 4px 8px; border-radius: 8px; border: 1px solid transparent; }
+.rg-companeros li.turno { border-color: var(--accent); }
+.rg-companeros li.off { opacity: .55; }
+.rg-companeros em { color: var(--muted); font-size: .8rem; }
+.rg-companeros p { margin: 6px 0 0; font-size: .8rem; }
+.rg-registro { font-size: .88rem; color: var(--muted); }
+.rg-registro li:last-child { color: var(--text); }
+.rg-registro.grande { font-size: clamp(.95rem, 1.3vw, 1.4rem); }
+.rg-chuleta summary { cursor: pointer; font-weight: 600; }
+.rg-chuleta ul { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 4px; font-size: .9rem; }
+.rg-chuleta .roja { color: #ff7a6b; }
+.rg-fin { display: grid; gap: 8px; text-align: center; }
+.rg-fin p { margin: 0; }
+.rg-titulo { margin: 0; }
+.rg-medalla { font-size: 1.4rem; font-weight: 700; }
+/* tele */
+.rg-board-main { display: grid; grid-template-columns: 3fr 1fr; gap: clamp(16px, 3vw, 40px); align-items: center; }
+@media (max-width: 800px) { .rg-board-main { grid-template-columns: 1fr; } }
+.rg-mesa-redonda .mr-centro { width: 58%; }
+.rg-mesa-redonda .rg-enemigo.grande { font-size: 1em; grid-template-columns: 30% 1fr; text-align: left; }
+.rg-board-lado { display: grid; gap: 14px; }
+.rg-jugadas.grande { font-size: clamp(.95rem, 1.3vw, 1.4rem); }
