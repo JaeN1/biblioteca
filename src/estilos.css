@@ -810,3 +810,74 @@ button.sh-pol { cursor: pointer; transition: transform .1s; }
 .juego-sala.actual { cursor: default; outline: 2px solid var(--accent); }
 .juego-sala.no-cabe { opacity: .55; }
 .juego-sala.elegido { outline: 2px solid var(--bad); }
+
+/* ---------- Skull King ---------- */
+.sk-cabecera { display: grid; gap: 2px; text-align: center; }
+.sk-mesa { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.sk-mesa li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg-2); }
+.sk-mesa li.turno { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.sk-mesa li.off { opacity: .55; }
+.sk-mesa em { color: var(--muted); font-size: .8rem; }
+.sk-datos { display: flex; gap: 12px; color: var(--muted); font-variant-numeric: tabular-nums; font-size: .92rem; }
+.sk-datos span:last-child { color: var(--text); font-weight: 700; min-width: 3.6em; text-align: right; }
+.sk-baza, .sk-apuesta, .sk-hab { display: grid; gap: 10px; text-align: center; }
+.sk-hab.activa { border-color: var(--accent); }
+.sk-hab p, .sk-apuesta h2, .sk-hab h2 { margin: 0; }
+.sk-titular, .sk-turno, .sk-ayuda, .sk-bonus { margin: 0; }
+.sk-bonus { color: var(--accent); font-weight: 700; }
+.sk-ayuda { font-size: .92rem; padding: 8px 10px; border-radius: 10px; background: #ffd16614; border: 1px dashed var(--accent); }
+.sk-botones-puja { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 8px; }
+.sk-botones-puja .btn { font-size: 1.3rem; font-weight: 800; padding: 12px 0; }
+.sk-botones-canon, .sk-botones-tigresa { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sk-botones-canon .btn { display: grid; gap: 4px; }
+.sk-botones-canon small { font-weight: 400; opacity: .8; }
+.sk-botones-hab { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.sk-cartas { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.sk-cartas.mano { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; padding-top: 8px; }
+.sk-mano { display: grid; gap: 10px; }
+.sk-mano h2 { margin: 0; }
+.sk-mano.activa { border-color: var(--accent); }
+.sk-tetoca { color: var(--accent); }
+.sk-carta { all: unset; box-sizing: border-box; position: relative; display: grid; grid-template-rows: auto 1fr auto; justify-items: center; align-items: center;
+  aspect-ratio: 5 / 7; width: 100%; min-width: 0; padding: 4px 2px; border-radius: 10px; background: var(--c); color: #fff; border: 2px solid #0003;
+  box-shadow: 0 3px 0 #0005; font-weight: 800; text-shadow: 0 1px 2px #0006; transition: transform .12s; text-align: center; }
+button.sk-carta { cursor: pointer; }
+.sk-carta.palo-n { border-color: #000; box-shadow: 0 0 0 2px #e9ecef inset, 0 3px 0 #0005; }
+.sk-carta.especial { background: #fbfaf6; color: var(--c); border: 3px solid var(--c); text-shadow: none; }
+.sk-carta.off { filter: saturate(.35) brightness(.7); }
+.sk-carta.sel { transform: translateY(-8px); outline: 3px solid var(--accent); outline-offset: 2px; }
+.sk-carta.gana { outline: 3px solid var(--accent); outline-offset: 2px; }
+.sk-icono { font-size: .95rem; line-height: 1; }
+.sk-num { font-size: 1.5rem; line-height: 1; }
+.sk-nombre { font-size: .66rem; line-height: 1.05; overflow-wrap: anywhere; }
+.sk-sub { font-size: .55rem; font-weight: 600; opacity: .8; }
+.sk-quien { position: absolute; bottom: -20px; left: 50%; transform: translateX(-50%); font-size: .72rem; font-weight: 600; color: var(--muted); white-space: nowrap; text-shadow: none; max-width: 80px; overflow: hidden; text-overflow: ellipsis; }
+.sk-carta.mini { width: 58px; }
+.sk-baza .sk-cartas { padding-bottom: 20px; gap: 10px; }
+.sk-puntos { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.sk-puntos th { font-size: .75rem; color: var(--muted); font-weight: 600; text-align: right; }
+.sk-puntos td { padding: 6px 4px; border-top: 1px solid var(--line); text-align: right; }
+.sk-puntos td:first-child { text-align: left; }
+.sk-puntos td small { color: var(--muted); font-weight: 400; }
+.sk-puntos tr.acierta td:nth-child(2) { color: var(--good); }
+.sk-puntos tr.gana td { color: var(--accent); }
+/* tele */
+.sk-board-main { display: grid; grid-template-columns: 2fr 1fr; gap: clamp(16px, 3vw, 40px); align-items: start; }
+.sk-board-baza, .sk-board-fase { font-size: clamp(1.2rem, 2.2vw, 2.2rem); }
+.sk-board-fase { text-align: center; }
+.sk-baza.grande { font-size: clamp(1.1rem, 1.8vw, 1.8rem); padding: clamp(16px, 2vw, 32px); }
+.sk-baza.grande .sk-carta { width: clamp(90px, 9vw, 150px); border-radius: 16px; }
+.sk-baza.grande .sk-num { font-size: clamp(2.2rem, 4vw, 4rem); }
+.sk-baza.grande .sk-icono { font-size: clamp(1.2rem, 2vw, 2rem); }
+.sk-baza.grande .sk-nombre { font-size: clamp(.8rem, 1.2vw, 1.2rem); }
+.sk-baza.grande .sk-quien { font-size: clamp(.9rem, 1.3vw, 1.4rem); bottom: -1.8em; max-width: 160px; }
+.sk-baza.grande .sk-cartas { gap: clamp(12px, 1.6vw, 24px); padding-bottom: 2.4em; }
+.sk-puntos.grande { font-size: clamp(1.1rem, 2vw, 2rem); }
+@media (max-width: 800px) { .sk-board-main { grid-template-columns: 1fr; } }
+.sk-jugada { display: grid; justify-items: center; gap: 4px; width: 100%; }
+.sk-jugada .sk-carta { width: 100%; border-radius: 12px; }
+.sk-jugada .sk-num { font-size: clamp(1.2rem, 2.4vw, 2.6rem); }
+.sk-jugada .sk-nombre { font-size: clamp(.55rem, .9vw, 1rem); }
+.sk-jugada.anterior { opacity: .55; }
+.sk-orden { font-size: .75em; color: var(--muted); }
+.sk-mesa-redonda .sk-titular { font-size: 1.2em; }

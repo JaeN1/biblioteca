@@ -150,8 +150,12 @@ export function Opciones({ ficha, settings, editable, onChange }) {
         </label>
       ) : (
         <label key={o.id}>{o.etiqueta}{' '}
-          <select data-opt={o.id} value={v[o.id]} disabled={!editable} onChange={(e) => onChange(o.id, Number(e.currentTarget.value))}>
-            {o.valores.map((n) => <option key={n} value={n}>{n}</option>)}
+          {/* valores: números (tipo 'numero') o { v, t } con valor y texto (tipo 'elegir') */}
+          <select data-opt={o.id} value={v[o.id]} disabled={!editable}
+            onChange={(e) => onChange(o.id, o.tipo === 'elegir' ? e.currentTarget.value : Number(e.currentTarget.value))}>
+            {o.valores.map((n) => (typeof n === 'object'
+              ? <option key={n.v} value={n.v}>{n.t}</option>
+              : <option key={n} value={n}>{n}</option>))}
           </select>
         </label>
       )))}

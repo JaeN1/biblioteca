@@ -56,6 +56,8 @@ src/
       ficha.js, logica.js (reglas puras), acciones.js, index.jsx (juego y tablero)
     secret-hitler/         roles ocultos (CC BY-NC-SA 4.0); un «máster» (la tele o el primer móvil) guarda roles y mazo
       ficha.js, logica.js (reglas puras), maestro.js (roles, mazo y respuestas), acciones.js, index.jsx (juego y tablero)
+    skull-king/            bazas con apuesta (Grandpa Beck's); manos en el secreto de cada jugador, apuestas ocultas hasta el final
+      ficha.js, logica.js (reglas puras), acciones.js, index.jsx (juego y tablero)
 database.rules.json        reglas de seguridad (protegen todo)
 tests/                     reglas (npm run test:rules) y recorrido completo en modo demo
 ```
@@ -71,7 +73,7 @@ tests/                     reglas (npm run test:rules) y recorrido completo en m
      y, opcionalmente, `export function Tablero({ room, ficha, net, code })` para las pantallas (solo datos públicos).
 2. Regístralo en `src/juegos/catalogo.js`.
 3. Juegos de cartas: para la tele, `src/nucleo/MesaRedonda.jsx` sienta a los jugadores alrededor de una mesa
-   (J1, J2… a la misma distancia) y pone delante de cada uno la carta que ha bajado (lo usan Seas of Strife y The Mind).
+   (J1, J2… a la misma distancia) y pone delante de cada uno la carta que ha bajado (lo usan Seas of Strife, The Mind y Skull King).
 4. Portada (opcional) para el carrusel de la biblioteca: deja `portada.jpg` (o `.png` / `.webp`) en la carpeta
    del juego, en vertical 3:4 (p. ej. 600×800). Se detecta sola al compilar; si no hay, se dibuja una con el título y el color.
 
@@ -85,6 +87,9 @@ asientos: { tipo: 'duelo' }
 
 Si los asientos dependen de una opción de la sala, añade `asientosSegun(opciones)` con la misma forma
 (p. ej. The Mind: 2–4 jugadores, o hasta 6 con la opción «Extensión 5–6 jugadores»).
+
+Opciones de sala (`ficha.opciones`): `si-no` (casilla), `numero` (`valores: [3, 4, 5]`) o `elegir`
+(`valores: [{ v: 'calavera', t: 'Rey Calavera' }, …]`, guarda el texto `v`).
 
 ### Datos de una sala y seguridad
 
@@ -119,7 +124,7 @@ members/{uid}              socios (admins): se dan de alta a mano en la consola
 npm install
 npm run dev              # http://localhost:5173/  (añade ?demo para jugar en local sin Firebase)
 npm run test:rules       # reglas de seguridad
-npm run test:logica      # reglas de Artista falso, Wavelength, Seas of Strife y The Mind (funciones puras)
+npm run test:logica      # reglas de cada juego (funciones puras)
 npm run build && npx vite preview --port 4175
 python tests/partida_demo.py http://localhost:4175/   # recorrido completo con 5 pestañas
 python tests/partida_dos_moviles.py http://localhost:4175/   # un móvil por equipo
@@ -130,6 +135,7 @@ python tests/partida_complice.py http://localhost:4175/     # Artista falso, var
 python tests/partida_wavelength.py http://localhost:4175/   # Wavelength: 2 contra 2 con tele
 python tests/partida_seas.py http://localhost:4175/         # Seas of Strife: una ronda entera a 4 con tele
 python tests/partida_mind.py http://localhost:4175/         # The Mind: niveles, error, estrella, ¡Alto!, modo ciego y tele
+python tests/partida_skull.py http://localhost:4175/        # Skull King: partida entera a 4 con tele y todas las avanzadas (SK_SEED=n para variar)
 ```
 
 En modo demo cada pestaña es una persona, y se entra como admin con cualquier usuario y la
