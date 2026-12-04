@@ -5,13 +5,16 @@
 // Información oculta: ni el título ni quién es el artista falso están en el estado.
 // Quien reparte (state.dealer) escribe a cada jugador su carta en secrets/{sala}/{uid}:
 //   artista → { key, role: 'artist', category, title, idx }
-//   falso   → { key, role: 'fake', category }
+//   falso   → { key, role: 'fake', category }   (sin category si la sala la oculta)
 //   cómplice → { key, role: 'accomplice', category, title, idx, fake }   (variante «El cómplice»)
 //   Maestro → { key, role: 'qm', category, title, idx, fake, accomplice }
 // El falso recibe además `accomplice` si lo hay. Al contar los votos, un móvil que conoce los papeles
 // (el del falso, el del cómplice o el del Maestro) los desvela.
 
-export const DEFAULT_SETTINGS = { autoTitulo: false, complice: false, vueltas: 2, target: 5 };
+export const DEFAULT_SETTINGS = { autoTitulo: false, mostrarCategoria: true, complice: false, vueltas: 2, target: 5 };
+
+// ¿Se enseña la categoría a todos (también al falso)? Es lo oficial; ocultarla lo pone más difícil al falso
+export const categoriaVisible = (s) => s?.cfg?.mostrarCategoria !== false;
 
 // Con cómplice hacen falta al menos 4 artistas (falso, cómplice y dos más); si no, la ronda se juega sin él
 export const MIN_ARTISTAS_COMPLICE = 4;
@@ -106,7 +109,9 @@ export function startDrawing(s, uid, category, complice = false) {
   if (!s || (s.phase !== 'title' && s.phase !== 'deal') || s.dealer !== uid) return undefined;
   const order = orderOf(s);
   if (!order.length) return undefined;
-  return { ...s, phase: 'draw', category: String(category || '').slice(0, 40), turnIdx: 0, turn: order[0], votes: null, complice: !!complice };
+  const cat = String(category || '').slice(0, 40) || null;
+  // Con la categoría oculta no se guarda en el estado (el falso podría leerla): se desvela al final con el título
+  return { ...s, phase: 'draw', category: categoriaVisible(s) ? cat : null, turnIdx: 0, turn: order[0], votes: null, complice: !!complice };
 }
 
 // El que tiene el turno ha hecho su trazo (o alguien salta el turno de un desconectado)
@@ -169,20 +174,20 @@ export function resolveVotes(s, uid, roles) {
 }
 
 // Pillado: dice el título en voz alta y cualquiera que lo conoce marca si ha acertado
-export function judgeFake(s, uid, correct, title, idx) {
+export function judgeFake(s, uid, correct, title, idx, category = null) {
   if (!s || s.phase !== 'guess' || uid === s.fake) return undefined;
   if (!orderOf(s).includes(uid) && uid !== s.qm) return undefined;
   const st = { ...s, judgedBy: uid };
-  if (!s.complice) return finishRound(st, correct ? 'adivina' : 'pillado', { title, idx });
+  if (!s.complice) return finishRound(st, correct ? 'adivina' : 'pillado', { title, idx, category });
   // Con cómplice: hay que saber quién es antes de repartir puntos (y si acierta, se le busca)
-  return { ...st, phase: correct ? 'vote2' : 'settle', guessed: !!correct, saidTitle: title || null, saidIdx: Number.isInteger(idx) ? idx : null, votes2: null };
+  return { ...st, phase: correct ? 'vote2' : 'settle', guessed: !!correct, saidTitle: title || null, saidIdx: Number.isInteger(idx) ? idx : null, saidCat: category || null, votes2: null };
 }
 
 // Fin de la ronda con cómplice: tras fallar el título (settle) o tras la 2.ª votación (reveal2)
 export function settleAccomplice(s, uid, roles) {
   if (!s || (s.phase !== 'settle' && s.phase !== 'reveal2') || !s.complice) return undefined;
   if (roles?.fake !== s.fake || !orderOf(s).includes(roles.accomplice) || !knows(s, uid, roles)) return undefined;
-  const opts = { title: s.saidTitle, idx: s.saidIdx, accomplice: roles.accomplice };
+  const opts = { title: s.saidTitle, idx: s.saidIdx, category: s.saidCat, accomplice: roles.accomplice };
   if (s.phase === 'settle') return finishRound(s, 'pillado', opts);
   const { leaders } = countVotes(s, 'votes2');
   const caught = leaders.length === 1 && leaders[0] === roles.accomplice;
@@ -191,7 +196,7 @@ export function settleAccomplice(s, uid, roles) {
 
 export const OUTCOMES = ['escapa', 'adivina', 'pillado', 'complicePillado'];
 
-function finishRound(s, outcome, { title = null, idx = null, accomplice = null } = {}) {
+function finishRound(s, outcome, { title = null, idx = null, category = null, accomplice = null } = {}) {
   const score = { ...(s.score || {}) };
   const gained = {};
   const add = (u, n) => { if (u) { score[u] = (score[u] || 0) + n; gained[u] = n; } };
@@ -229,26 +234,28 @@ function finishRound(s, outcome, { title = null, idx = null, accomplice = null }
     judgedBy: null,
     saidTitle: null,
     saidIdx: null,
-  }, title, idx);
+    saidCat: null,
+  }, title, idx, category);
 }
 
-function withTitle(s, title, idx) {
+function withTitle(s, title, idx, category = null) {
   if (!title) return s;
+  const cat = s.result.category || category || null;
   const used = { ...(s.used || {}) };
   if (Number.isInteger(idx) && idx >= 0) used['w' + idx] = true;
   const rk = s.result.rk;
   return {
     ...s,
     used,
-    result: { ...s.result, title },
-    history: { ...(s.history || {}), [rk]: { ...(s.history?.[rk] || {}), title } },
+    result: { ...s.result, title, category: cat },
+    history: { ...(s.history || {}), [rk]: { ...(s.history?.[rk] || {}), title, category: cat } },
   };
 }
 
 // Si el falso no ha sido pillado, nadie ha dicho el título: lo desvela un móvil que lo conoce
-export function revealTitle(s, title, idx) {
+export function revealTitle(s, title, idx, category = null) {
   if (!s || (s.phase !== 'roundEnd' && s.phase !== 'gameEnd') || !s.result || s.result.title || !title) return undefined;
-  return withTitle(s, title, idx);
+  return withTitle(s, title, idx, category);
 }
 
 export function nextRound(s, players) {

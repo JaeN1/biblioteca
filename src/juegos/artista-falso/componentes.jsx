@@ -76,6 +76,7 @@ export function Carta({ card, s, players }) {
           <span class="af-x">✗</span>
           <b>Eres el artista falso</b>
           <small>No sabes el título. Disimula: dibuja como si lo supieras.</small>
+          {!card.category && <small>Ni siquiera sabes la categoría: fíjate bien en los trazos de los demás.</small>}
           {card.accomplice && <small>Tu cómplice es <b>{nameOf(s, players, card.accomplice)}</b> 🤝: sabe el título y te echará una mano.</small>}
         </>
       ) : (
@@ -92,7 +93,9 @@ export function Carta({ card, s, players }) {
 }
 
 export function Categoria({ s }) {
-  return s.category ? <span class="category af-categoria">Categoría: {s.category}</span> : null;
+  if (s.category) return <span class="category af-categoria">Categoría: {s.category}</span>;
+  if (s.cfg?.mostrarCategoria === false && s.phase && s.phase !== 'title' && s.phase !== 'deal') return <span class="category af-categoria af-oculta">Categoría oculta 🤐</span>;
+  return null;
 }
 
 // Marcador individual, de más a menos puntos
@@ -150,7 +153,7 @@ export function Resultado({ s, players }) {
       <p>{p}</p>
       <span class="label">El título era</span>
       <div class="secret-word">{r.title || '…'}</div>
-      <p class="hint">Categoría: {r.category} · Artista falso: <Jugador s={s} players={players} uid={r.fake} />
+      <p class="hint">Categoría: {r.category || '…'} · Artista falso: <Jugador s={s} players={players} uid={r.fake} />
         {r.accomplice && <> · Cómplice: <Jugador s={s} players={players} uid={r.accomplice} /></>}</p>
       {r.judgedBy && <p class="hint">Título validado por {nameOf(s, players, r.judgedBy)}</p>}
     </section>

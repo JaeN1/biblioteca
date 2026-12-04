@@ -39,13 +39,14 @@ function TituloMaestro({ net, code, s }) {
   const [idx, setIdx] = useState(-1);
   const { error, busy, act } = useAct();
   const sacar = () => { const t = sacarTitulo(s.used, CATEGORIAS.includes(cat) ? cat : null); setCat(t.category); setTitle(t.title); setIdx(t.idx); };
-  const ok = cat.trim() && title.trim();
+  const visible = s.cfg?.mostrarCategoria !== false;
+  const ok = title.trim() && (cat.trim() || !visible);
   return (
     <main class="screen">
       <h1 class="round">Ronda {s.round}</h1>
       <p class="lead">Eres el <b>Maestro</b>. Elige una categoría y un título fácil de dibujar: si es muy difícil, el falso no tiene nada que hacer. Que nadie vea tu pantalla.</p>
       <section class="card af-form">
-        <label class="field"><span>Categoría (la verán todos)</span>
+        <label class="field"><span>{visible ? 'Categoría (la verán todos)' : 'Categoría (opcional: en esta partida está oculta y solo se verá al final)'}</span>
           <input name="categoria" value={cat} maxLength={30} autocomplete="off" placeholder="Animales, comida, lugares…"
             onInput={(e) => { setCat(e.currentTarget.value); setIdx(-1); }} /></label>
         <div class="af-chips">
@@ -301,7 +302,7 @@ function ObraGaleria({ net, code, rk, h, s, players }) {
   return (
     <figure class="af-obra">
       <Lienzo trazos={trazos} label={`Cuadro: ${h.title || h.category}`} />
-      <figcaption><b>{h.title || '?'}</b> <small>({h.category}) · falso: {nameOf(s, players, h.fake)}</small></figcaption>
+      <figcaption><b>{h.title || '?'}</b> <small>({h.category || '?'}) · falso: {nameOf(s, players, h.fake)}</small></figcaption>
     </figure>
   );
 }

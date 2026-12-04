@@ -139,6 +139,8 @@ with sync_playwright() as pw:
     expect(admin.locator('.room.room-open')).to_have_count(1)
     room2 = admin.locator('.room.room-open')
     room2.locator('[data-opt=autoTitulo]').check()
+    room2.locator('[data-opt=mostrarCategoria]').uncheck()  # y con la categoría oculta
+    expect(room2.locator('[data-opt=mostrarCategoria]')).not_to_be_checked()
     Q = {}
     for n in ['Fer', 'Gala', 'Hugo', 'Inés']:
         Q[n] = person(ctx, n); Q[n].locator('.room.room-open [data-sit=J]').click()
@@ -149,9 +151,17 @@ with sync_playwright() as pw:
     assert len(f3) == 1, roles3
     titles = {t.split('\n')[1] for n, t in roles3.items() if n not in f3}
     assert len(titles) == 1, roles3
-    expect(Q['Fer'].locator('.af-categoria')).to_be_visible()
-    draw_round(Q, 2)
-    Q['Fer'].screenshot(path=f'{SHOTS}/af-09-sin-maestro.png')
+    # Categoría oculta: nadie la ve en pantalla y el falso tampoco la tiene en su carta
+    for n in Q: expect(Q[n].locator('.af-categoria')).to_have_text('Categoría oculta 🤐')
+    assert 'Ni siquiera sabes la categoría' in roles3[f3[0]], roles3[f3[0]]
+    Q[f3[0]].locator('.af-carta').click(); Q[f3[0]].screenshot(path=f'{SHOTS}/af-09-categoria-oculta.png'); Q[f3[0]].locator('.af-carta').click()
+    draw_round(Q, 8)
+    otros = [n for n in Q if n not in f3]
+    for n in Q: Q[n].click(f'[data-vote="{otros[0] if n != otros[0] else otros[1]}"]')
+    # Se escapa: al final se desvelan título y categoría
+    expect(Q['Fer'].locator('.af-resultado .secret-word')).to_have_text(titles.pop())
+    expect(Q['Fer'].locator('.af-resultado')).not_to_contain_text('Categoría: …')
+    Q['Fer'].screenshot(path=f'{SHOTS}/af-09b-categoria-desvelada.png')
     br.close()
 
 print('ERRORES:', errors or 'ninguno')

@@ -24,7 +24,7 @@ export async function deal(net, code, s, { category, title, idx = -1 }) {
   const key = L.roundKey(s);
   const updates = {};
   for (const u of order) {
-    updates[`secrets/${code}/${u}`] = u === fake ? { key, role: 'fake', category, accomplice }
+    updates[`secrets/${code}/${u}`] = u === fake ? { key, role: 'fake', category: L.categoriaVisible(s) ? category : null, accomplice }
       : u === accomplice ? { key, role: 'accomplice', category, title, idx, fake }
       : { key, role: 'artist', category, title, idx };
   }
@@ -78,9 +78,9 @@ export function settleAccomplice(net, code, card) {
 }
 
 export const judgeFake = (net, code, correct, card) =>
-  tx(net, code, (cur) => (cur && L.roundKey(cur) === card.key ? L.judgeFake(cur, net.uid, correct, card.title, card.idx) : undefined));
+  tx(net, code, (cur) => (cur && L.roundKey(cur) === card.key ? L.judgeFake(cur, net.uid, correct, card.title, card.idx, card.category) : undefined));
 
 export const revealTitle = (net, code, card) =>
-  tx(net, code, (cur) => (cur?.result?.rk === card.key ? L.revealTitle(cur, card.title, card.idx) : undefined));
+  tx(net, code, (cur) => (cur?.result?.rk === card.key ? L.revealTitle(cur, card.title, card.idx, card.category) : undefined));
 
 export const nextRound = (net, code, room) => tx(net, code, (cur) => L.nextRound(cur, room.players));

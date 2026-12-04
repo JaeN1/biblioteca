@@ -29,6 +29,7 @@ export default {
     'Si le pillan, el falso dice el título en voz alta. Si acierta, el falso y el Maestro ganan 2 puntos; si falla, cada artista gana 1 punto. Valida cualquiera que conozca el título.',
     'El Maestro pasa al siguiente jugador. Gana quien llega antes a 5 puntos.',
     'Opción «La app elige el título»: no hay Maestro; la app saca categoría y título de un mazo y todos dibujan.',
+    'Opción «Mostrar categoría» (activada por defecto, como en el juego): si se desactiva, nadie ve la categoría y el falso solo cuenta con los trazos. Se desvela al final con el título.',
     'Variante «El cómplice» (opcional, con 4 artistas o más): un artista sabe el título y quién es el falso, y el falso sabe quién es su cómplice. Le ayuda con trazos que den pistas y apartando las sospechas. Si el falso escapa o acierta, el cómplice gana 2 puntos con él. Pero si pillan al falso y acierta el título, todos menos el falso votan otra vez: si descubren al cómplice, pierden los dos y cada artista gana 1 punto.',
     'Si hay una tele como pantalla, el cuadro se ve en grande mientras se dibuja.',
   ],
@@ -36,6 +37,7 @@ export default {
   opcionesPorDefecto: DEFAULT_SETTINGS,
   opciones: [
     { id: 'autoTitulo', tipo: 'si-no', etiqueta: 'La app elige el título', ayuda: 'Sin Maestro: la app saca categoría y título del mazo y todos dibujan.' },
+    { id: 'mostrarCategoria', tipo: 'si-no', etiqueta: 'Mostrar categoría', ayuda: 'Todos ven la categoría, también el falso (como en las reglas oficiales). Desactívala para ponérselo más difícil al falso: solo sabrá lo que vea en el cuadro.' },
     { id: 'complice', tipo: 'si-no', etiqueta: 'Con cómplice', ayuda: 'Un artista sabe quién es el falso y le ayuda. Si el falso acierta el título, se vota otra vez para descubrir al cómplice. Necesita 4 artistas o más.' },
     { id: 'vueltas', tipo: 'numero', etiqueta: 'Vueltas de dibujo', valores: [1, 2, 3] },
     { id: 'target', tipo: 'numero', etiqueta: 'Puntos para ganar', valores: [3, 4, 5, 6, 7] },
