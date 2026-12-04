@@ -798,3 +798,14 @@ button.sh-pol { cursor: pointer; transition: transform .1s; }
 .fs-btn.flotante:hover, .fs-btn.flotante:focus-visible { opacity: 1; }
 .fs-btn.flotante.activa { opacity: .18; }
 .fs-btn.flotante.activa:hover { opacity: 1; }
+
+/* ---------- Cambiar de juego en la sala ---------- */
+.cambiar-juego { display: grid; gap: 10px; }
+.cambiar-juego h2 { margin: 0; }
+.row-between { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.juegos-sala { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+.juego-sala { all: unset; box-sizing: border-box; cursor: pointer; display: grid; gap: 2px; padding: 10px 12px; border-radius: 12px;
+  border: 1px solid var(--line); border-left: 6px solid var(--game, var(--accent)); background: var(--bg-2); }
+.juego-sala small { color: var(--muted); }
+.juego-sala.actual { cursor: default; outline: 2px solid var(--accent); }
+.juego-sala.no-cabe { opacity: .55; }

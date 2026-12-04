@@ -13,7 +13,7 @@
           ".write": "auth != null && root.child('members/' + auth.uid).exists() && !data.exists() && newData.val() === auth.uid && $code.length === 6 && $code.matches(/^[A-HJKMNP-Z2-9]+$/)"
         },
         "game": {
-          ".write": "auth != null && !data.exists() && root.child('rooms/' + $code + '/host').val() === auth.uid",
+          ".write": "auth != null && ((!data.exists() && root.child('rooms/' + $code + '/host').val() === auth.uid) || (data.exists() && (root.child('rooms/' + $code + '/host').val() === auth.uid || root.child('members/' + auth.uid).exists()) && (!root.child('rooms/' + $code + '/state/phase').exists() || root.child('rooms/' + $code + '/state/phase').val() === 'lobby')))",
           ".validate": "newData.isString() && newData.val().length <= 30"
         },
         "createdAt": {
@@ -21,7 +21,7 @@
           ".validate": "newData.isNumber()"
         },
         "settings": {
-          ".write": "auth != null && root.child('rooms/' + $code + '/host').val() === auth.uid",
+          ".write": "auth != null && (root.child('rooms/' + $code + '/host').val() === auth.uid || root.child('members/' + auth.uid).exists())",
           "$opt": { ".validate": "newData.isBoolean() || newData.isNumber() || (newData.isString() && newData.val().length <= 40)" }
         },
         "players": {

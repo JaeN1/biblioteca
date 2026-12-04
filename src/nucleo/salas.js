@@ -1,6 +1,6 @@
 // Acciones comunes sobre salas (iguales para todos los juegos).
 // Las reglas de la base de datos deciden quién puede hacer cada cosa.
-import { hayHueco, sePuedeLanzar } from './asientos.js';
+import { hayHueco, recolocar, sePuedeLanzar } from './asientos.js';
 
 export const CODE_RE = /^[A-HJKMNP-Z2-9]{6}$/;
 const ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
@@ -54,6 +54,28 @@ export async function lanzar(net, code, room, ficha) {
     return ficha.iniciar(room.players, { ...(ficha.opcionesPorDefecto || {}), ...(room.settings || {}) });
   });
   if (!res.committed) throw new Error('No se pudo lanzar: revisa que haya jugadores suficientes.');
+}
+
+// Cambiar de juego sin cerrar la sala: mismos jugadores, mismo código y mismas pantallas.
+// Solo en la sala de espera. Opciones por defecto del juego nuevo y fuera los secretos del anterior.
+export async function cambiarJuego(net, code, room, ficha) {
+  if (phaseOf(room) !== 'lobby') throw new Error('Primero vuelve a la sala.');
+  if (room.game === ficha.id) return;
+  await net.update({
+    [`rooms/${code}/game`]: ficha.id,
+    [`rooms/${code}/settings`]: ficha.opcionesPorDefecto || null,
+    [`rooms/${code}/state`]: { phase: 'lobby' },
+    [`secrets/${code}`]: null,
+  });
+  await net.update({ [`jugadas/${code}`]: null }).catch((e) => console.warn('[salas] jugadas', e));
+}
+
+// Me muevo yo solo al grupo que me toca en el juego nuevo (ver recolocar en asientos.js)
+export async function recolocarme(net, code, room, ficha) {
+  const g = recolocar(room.players, ficha, room.settings, net.uid);
+  if (g === null) return;
+  if (g === false) await net.remove(`rooms/${code}/players/${net.uid}`);
+  else await net.set(`rooms/${code}/players/${net.uid}/team`, g);
 }
 
 export const volverALaSala = (net, code) => net.set(`rooms/${code}/state`, { phase: 'lobby' });

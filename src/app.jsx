@@ -5,6 +5,7 @@ import { cleanCode, cleanName, phaseOf } from './nucleo/salas.js';
 import { Marca, Mensaje, Modal, BotonPantallaCompleta } from './nucleo/ui.jsx';
 import { Biblioteca } from './biblioteca/Biblioteca.jsx';
 import { Sala } from './sala/Sala.jsx';
+import { useRecolocar } from './sala/CambiarJuego.jsx';
 import { Pantalla } from './sala/Pantalla.jsx';
 
 const NAME_KEY = 'biblioteca-nombre';
@@ -89,6 +90,9 @@ export function App() {
       }
     }
   }, [rooms]);
+
+  // Si el organizador cambia el juego de mi sala, me recoloco solo en los asientos del juego nuevo
+  useRecolocar(net, net ? rooms : null);
 
   if (fatal) return <Mensaje title="No se pudo conectar" text={fatal} />;
   if (!net) return <Mensaje text="Conectando…" />;

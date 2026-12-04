@@ -33,10 +33,11 @@ src/
   nucleo/
     red/                   Firebase (firebase.js), modo demo (demo.js), configuración (config.js)
     asientos.js            tipos de asiento: equipos, individual, duelo
-    salas.js               abrir, sentarse, lanzar, expulsar, cerrar… (común a todos los juegos)
+    salas.js               abrir, sentarse, lanzar, cambiar de juego, expulsar, cerrar… (común a todos los juegos)
     ui.jsx                 piezas comunes: asientos, opciones, ventanas, confirmaciones
   biblioteca/Biblioteca.jsx  conectados, salas y catálogo
   sala/Sala.jsx            sala de espera y, al lanzar, el juego
+  sala/CambiarJuego.jsx    cambiar de juego sin cerrar la sala (los jugadores se recolocan solos)
   juegos/
     catalogo.js            lista de juegos
     triangulacion/

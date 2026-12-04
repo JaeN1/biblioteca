@@ -3,9 +3,10 @@ import { useState } from 'preact/hooks';
 import { FICHAS, fichaDe } from '../juegos/catalogo.js';
 import { sePuedeLanzar, faltan } from '../nucleo/asientos.js';
 import {
-  abrirSala, sentarse, levantarse, lanzar, cerrarSalas, expulsar, aprobarPantalla, quitarPantalla, convertirEnPantalla, volverALaSala, cambiarOpcion, phaseOf, haceCuanto,
+  abrirSala, sentarse, levantarse, lanzar, cerrarSalas, expulsar, aprobarPantalla, quitarPantalla, convertirEnPantalla, volverALaSala, cambiarOpcion, cambiarJuego, phaseOf, haceCuanto,
 } from '../nucleo/salas.js';
 import { Carrusel } from './Carrusel.jsx';
+import { CambiarJuego } from '../sala/CambiarJuego.jsx';
 import { Asientos, Pantallas, BotonConfirmar, Modal, Opciones } from '../nucleo/ui.jsx';
 
 const statusText = (s) => {
@@ -109,8 +110,9 @@ function SalaCard({ net, code, room: r, rooms, name, admin, act, online }) {
       <Pantallas room={r} code={code} admin={admin}
         onApprove={(uid) => act(aprobarPantalla(net, code, uid))} onRemove={(uid) => act(quitarPantalla(net, code, uid))} />
       {lobby && (admin || isHost) && (
-        <Opciones ficha={ficha} settings={r.settings} editable={isHost} onChange={(k, v) => act(cambiarOpcion(net, code, k, v))} />
+        <Opciones ficha={ficha} settings={r.settings} editable={isHost || admin} onChange={(k, v) => act(cambiarOpcion(net, code, k, v))} />
       )}
+      {lobby && admin && <CambiarJuego compacto ficha={ficha} room={r} onChange={(f) => act(cambiarJuego(net, code, r, f))} />}
       <div class="row actions">
         {lobby && seated && <button class="btn btn-small" data-act="stand" onClick={() => act(levantarse(net, code))}>Levantarme</button>}
         {!lobby && seated && <a class="btn btn-small btn-primary" href={`#/sala/${code}`}>Volver a la partida</a>}
