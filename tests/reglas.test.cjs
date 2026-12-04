@@ -161,4 +161,34 @@ no(as('carla').write(`/rooms/${CODE}/state/dial`, 42.5), 'quien no está sentado
 ok(as('ana').write(`/secrets/${CODE}/ana`, { key: 'g-1', objetivo: 37.2 }), 'el Psíquico guarda su objetivo');
 no(as('beto').read(`/secrets/${CODE}/ana`), 'nadie más lee el objetivo');
 
+// Secret Hitler: la tele (que no está sentada) hace de máster: escribe las cartas de todos,
+// guarda sus datos privados y publica sus respuestas; no puede tocar el estado
+const SH = 'SHSHSH';
+const sh = targaryen.database(rules, {
+  rooms: {
+    [SH]: {
+      host: 'zoe', game: 'secret-hitler',
+      players: {
+        ana: { name: 'Ana', team: 'J', joinedAt: now }, beto: { name: 'Beto', team: 'J', joinedAt: now + 1 },
+      },
+      screens: { tele: { name: 'Tele', approved: true } },
+      state: { phase: 'nominar', gameId: 'g7', dealer: 'tele', authority: 'tele', order: 'ana,beto' },
+    },
+  },
+  members: { zoe: 'Zoe' },
+}, now);
+const sh_ = (uid) => sh.as({ uid, provider: 'anonymous' });
+ok(sh_('tele').write(`/secrets/${SH}/ana/carta`, { gk: 'g7', rol: 'F', equipo: 'beto:H' }), 'la tele máster escribe la carta de identidad');
+ok(sh_('tele').write(`/secrets/${SH}/beto/mano`, { gk: 'g7', n: 3, cartas: 'FFL' }), 'la tele máster da las políticas al presidente');
+ok(sh_('tele').write(`/secrets/${SH}/tele/m`, { gk: 'g7', roles: 'FH', mazo: 'LFF' }), 'la tele guarda roles y mazo en su zona privada');
+ok(sh_('tele').read(`/secrets/${SH}/tele`), 'la tele relee sus datos al recargar');
+no(sh_('ana').read(`/secrets/${SH}/tele`), 'un jugador no lee los datos del máster');
+no(sh_('ana').read(`/secrets/${SH}/beto`), 'un jugador no lee las políticas de otro');
+no(sh_('ana').write(`/secrets/${SH}/beto/mano`, { gk: 'g7', n: 3, cartas: 'LLL' }), 'un jugador no cambia las políticas de otro');
+ok(sh_('tele').write(`/rooms/${SH}/public/g7/r3`, 'H'), 'la tele máster publica sus respuestas');
+ok(sh_('tele').write(`/rooms/${SH}/public/g7/roles`, 'FH'), 'y los roles al final');
+no(sh_('ana').write(`/rooms/${SH}/public/g7/r3`, 'H'), 'un jugador no se inventa respuestas del máster');
+no(sh_('tele').write(`/rooms/${SH}/state/phase`, 'gameEnd'), 'la tele no toca el estado: lo aplican los móviles');
+ok(sh_('ana').write(`/rooms/${SH}/state/phase`, 'votar'), 'los móviles aplican el estado');
+
 console.log(`Reglas OK: ${n} comprobaciones`);
