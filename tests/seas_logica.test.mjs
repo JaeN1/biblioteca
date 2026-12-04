@@ -105,20 +105,24 @@ assert.equal(fin.score.ana, 15);
 assert.equal(fin.phase, 'roundEnd'); assert.equal(fin.desempate, 'beto,carla'); assert.deepEqual(L.winnersOf(fin), []);
 let de = L.nextRound(fin, pl);
 assert.equal(de.phase, 'deal'); assert.equal(de.desempate, 'beto,carla'); assert.equal(de.order, 'ana,beto,carla,dani');
-// Última baza del desempate: Carla se la lleva → gana Beto (aunque Dani haga 0 bazas y Ana pase de 15)
+// Última baza del desempate: Carla se la lleva
 const finDe = (tricks) => L.jugar({ ...de, phase: 'play', trickN: 14, hand: 15, trick: 'ana:1,beto:2,carla:9', turn: 'dani', usadas: {}, tricks }, 'dani', 50, [50]);
 let g2 = finDe({ ana: 5, beto: 4, carla: 5, dani: 0 });
 assert.equal(g2.last.winner, 'carla');
 assert.equal(g2.phase, 'gameEnd'); assert.deepEqual(L.winnersOf(g2), ['beto']); assert.deepEqual(g2.score, { ana: 20, beto: 7, carla: 9, dani: 9 });
-// Si vuelven a empatar, otra ronda de desempate
-g2 = finDe({ ana: 5, beto: 5, carla: 4, dani: 0 });
-assert.equal(g2.phase, 'roundEnd'); assert.equal(g2.desempate, 'beto,carla');
-// Si un empatado se va, el desempate queda entre los demás
+// Puede ganar alguien que no estaba empatado: Dani se queda en 9 y Beto y Carla pasan de él
+g2 = finDe({ ana: 0, beto: 8, carla: 6, dani: 0 });
+assert.deepEqual(g2.score, { ana: 15, beto: 11, carla: 10, dani: 9 });
+assert.equal(g2.phase, 'gameEnd'); assert.deepEqual(L.winnersOf(g2), ['dani'], 'gana quien menos tenga, aunque no estuviera empatado');
+// Si vuelve a haber empate en cabeza (sea entre quien sea), otra ronda
+g2 = finDe({ ana: 1, beto: 6, carla: 7, dani: 0 });
+assert.equal(g2.phase, 'roundEnd'); assert.equal(g2.desempate, 'beto,dani');
+// Si un empatado se va, la ronda se reparte de nuevo y sigue siendo de desempate
 const sinBeto = { ana: pl.ana, carla: pl.carla, dani: pl.dani };
 const de2 = L.afterPlayerLeft({ ...de, phase: 'play' }, sinBeto, 'beto');
-assert.deepEqual(L.desempatados(de2), ['carla']);
+assert.deepEqual(L.desempatados(de2), ['carla']); assert.equal(de2.phase, 'deal');
 const g3 = L.jugar({ ...de2, phase: 'play', trickN: 9, hand: 10, trick: 'ana:31,carla:32', turn: 'dani', usadas: {}, tricks: { ana: 3, carla: 9, dani: 0 } }, 'dani', 33, [33]);
-assert.equal(g3.phase, 'gameEnd'); assert.deepEqual(L.winnersOf(g3), ['carla']);
+assert.equal(g3.phase, 'gameEnd'); assert.deepEqual(L.winnersOf(g3), ['dani']);
 
 // A 3 jugadores
 const tres = L.startGame({ ana: pl.ana, beto: pl.beto, carla: pl.carla }, {});

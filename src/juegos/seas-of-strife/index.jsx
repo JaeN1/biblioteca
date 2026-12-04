@@ -80,14 +80,13 @@ function Cabecera({ s, room }) {
   );
 }
 
-// Empate en cabeza al llegar al límite: se juegan rondas hasta que uno de los empatados tenga menos puntos
+// Empate en cabeza al llegar al límite: se juegan rondas hasta que uno solo tenga menos puntos
 export function AvisoDesempate({ s, players, grande }) {
-  const emp = L.desempatados(s);
-  if (!emp.length) return null;
-  const nombres = emp.map((u) => nameOf(s, players, u));
+  if (!s.desempate) return null;
+  const nombres = L.desempatados(s).map((u) => nameOf(s, players, u));
   return (
     <p class={`ss-desempate${grande ? ' grande' : ''}`} data-desempate>
-      ⚡ Ronda de desempate entre <b>{nombres.join(' y ')}</b>: gana, de ellos, quien acabe con menos puntos (juegan todos).
+      ⚡ Ronda de desempate{nombres.length > 1 && <> (empataban <b>{nombres.join(' y ')}</b>)</>}: gana quien acabe con menos puntos, sea quien sea.
     </p>
   );
 }
@@ -214,14 +213,14 @@ function FinRonda({ net, code, s, room }) {
       <Baza s={s} room={room} />
       <section class="card">
         <h1>Fin de la ronda {s.round}</h1>
-        {L.desempatados(s).length > 1 && (
-          <p class="ss-titular"><b>¡Empate en cabeza a {s.score?.[L.desempatados(s)[0]] || 0} puntos!</b></p>
+        {s.desempate && (
+          <p class="ss-titular"><b>¡Empate en cabeza a {Math.min(...orderOf(s).map((u) => s.score?.[u] || 0))} puntos!</b></p>
         )}
         <Puntos s={s} room={room} />
       </section>
       <button class="btn btn-primary btn-big" data-act="siguiente" disabled={busy}
         onClick={() => { setBusy(true); A.siguienteRonda(net, code, room).finally(() => setBusy(false)); }}>
-        {L.desempatados(s).length ? 'Jugar la ronda de desempate' : 'Siguiente ronda'}
+        {s.desempate ? 'Jugar la ronda de desempate' : 'Siguiente ronda'}
       </button>
       <p class="hint center">Cualquiera puede pulsar cuando estéis listos.</p>
     </>

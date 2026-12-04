@@ -208,19 +208,17 @@ function finishRound(s) {
   const result = { rk: roundKey(s), tricks: { ...s.tricks } };
   const history = { ...(s.history || {}), [`r${s.round}`]: result.tricks };
   const base = { ...s, score, result, history, turn: null, lead: null };
-  // En una ronda de desempate solo optan a ganar los que estaban empatados (si siguen en la partida)
-  const aspirantes = desempatados(s);
-  const fin = aspirantes.length > 0 || order.some((u) => score[u] >= s.limite);
+  // Tras una ronda de desempate la partida acaba si ya no hay empate (puede ganar cualquiera)
+  const fin = !!s.desempate || order.some((u) => score[u] >= s.limite);
   if (!fin) return { ...base, phase: 'roundEnd', winners: null };
-  const optan = aspirantes.length ? aspirantes : order;
-  const min = Math.min(...optan.map((u) => score[u]));
-  const empatados = optan.filter((u) => score[u] === min);
-  // Empate en cabeza: otra ronda (la juegan todos) hasta que uno de ellos tenga menos puntos
+  const min = Math.min(...order.map((u) => score[u]));
+  const empatados = order.filter((u) => score[u] === min);
+  // Empate en cabeza: otra ronda (la juegan todos) hasta que uno solo tenga menos puntos que nadie
   if (empatados.length > 1) return { ...base, phase: 'roundEnd', winners: null, desempate: empatados.join(',') };
   return { ...base, phase: 'gameEnd', winners: empatados.join(','), desempate: s.desempate || null };
 }
 
-// Empatados que siguen sentados en la partida (si se va uno, el desempate es entre los que quedan)
+// Jugadores que estaban empatados en cabeza y siguen en la partida (solo para el aviso)
 export const desempatados = (s) => lista(s?.desempate).filter((u) => orderOf(s).includes(u));
 
 export function nextRound(s, players) {

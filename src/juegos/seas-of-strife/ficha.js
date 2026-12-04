@@ -23,7 +23,7 @@ export default {
     'Si todos los palos de la baza quedan anulados, se la lleva la carta más alta de la baza, sea del color que sea.',
     'Quien se lleva una baza abre la siguiente con la carta que quiera.',
     'Al acabar las cartas, cada uno suma 1 punto por baza. La partida termina cuando alguien llega a 15 puntos (a 3 o 4 jugadores), 12 (a 5) o 10 (a 6). Gana quien tenga MENOS.',
-    'Desempate: si al terminar hay empate en cabeza, se juega otra ronda (la juegan todos) y gana, de los empatados, quien acabe con menos puntos. Si siguen empatados, otra más.',
+    'Desempate: si al terminar hay empate en cabeza, se juega otra ronda con todos y gana quien acabe con menos puntos, aunque no fuera de los empatados. Si vuelve a haber empate en cabeza, otra más.',
     'Opción «Ayuda»: los móviles y la tele muestran quién se lleva la baza mientras se juega, y tu móvil marca con ⚓ las cartas con las que ahora mismo te la llevarías.',
   ],
 
