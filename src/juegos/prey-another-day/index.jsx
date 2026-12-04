@@ -52,16 +52,22 @@ export default function PreyAnotherDay(props) {
 // Al cantar un animal, mi móvil responde solo: lo revela si es el mío o dice que no
 function useResponder(net, code, s, uid, carta) {
   const hecho = useRef('');
+  const [intento, setIntento] = useState(0);
   const debo = s.phase === 'cantar' && carta && L.deben(s).includes(uid) && s.resp?.[uid] === undefined;
   const id = `${s.gameId && L.huntKey(s)}-${s.modo}-${s.llama}`;
   useEffect(() => {
     if (!debo || hecho.current === id) return undefined;
     const t = setTimeout(() => {
       hecho.current = id;
-      A.responder(net, code, carta).catch((e) => { console.error('[prey] responder', e); hecho.current = ''; });
+      // Si falla (red, choque con otra respuesta…), se vuelve a intentar al poco
+      A.responder(net, code, carta).catch((e) => {
+        console.error('[prey] responder', e);
+        hecho.current = '';
+        setTimeout(() => setIntento((n) => n + 1), 1500);
+      });
     }, PAUSA_LLAMADA);
     return () => clearTimeout(t);
-  }, [debo, id, carta]);
+  }, [debo, id, carta, intento]);
 }
 
 // ---------- piezas ----------

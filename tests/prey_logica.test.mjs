@@ -4,16 +4,30 @@ import assert from 'assert';
 
 const players = (...ns) => Object.fromEntries(ns.map((n, i) => [n, { name: n, team: 'J', joinedAt: i }]));
 const no = (v, msg) => assert.equal(v, undefined, msg);
+// Firebase rechaza cualquier `undefined` dentro de lo que se escribe
+function sinUndefined(v, ruta = 'state') {
+  if (v === undefined) assert.fail(`undefined en ${ruta}`);
+  if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) sinUndefined(x, `${ruta}.${k}`);
+  return limpio(v);
+}
+// …y lo que se lee de vuelta llega sin nulos ni objetos vacíos (y los arrays como objetos)
+function limpio(v) {
+  if (v === null || typeof v !== 'object') return v;
+  const out = {};
+  for (const [k, x] of Object.entries(v)) { const c = limpio(x); if (c !== null && c !== undefined) out[k] = c; }
+  return Object.keys(out).length ? out : null;
+}
 
 // Una cacería entera: cada uno elige `elige[uid]`; el cazador elige con `presas[uid]`.
 function caceria(s, elige, presas = {}) {
-  for (const u of L.vivos(s)) s = L.listo(s, u) ?? assert.fail(`listo ${u}`);
+  for (const u of L.vivos(s)) s = sinUndefined(L.listo(s, u) ?? assert.fail(`listo ${u}`));
   assert.equal(s.phase, 'cantar');
   for (let i = 0; i < 40 && (s.phase === 'cantar' || s.phase === 'cazar'); i++) {
-    if (s.phase === 'cazar') { s = L.cazar(s, s.cazador, presas[s.cazador]); assert.ok(s, 'cazar'); continue; }
+    if (s.phase === 'cazar') { s = L.cazar(s, s.cazador, presas[s.cazador]); assert.ok(s, 'cazar'); s = sinUndefined(s); continue; }
     const u = L.deben(s).find((x) => s.resp?.[x] === undefined);
     s = L.responder(s, u, elige[u]);
     assert.ok(s, `responder ${u}`);
+    s = sinUndefined(s);
   }
   return s;
 }
@@ -111,7 +125,7 @@ for (let p = 0; p < 300; p++) {
   s = L.startGame(ps);
   let rondas = 0;
   while (s.phase !== 'gameEnd' && rondas < 200) {
-    if (s.phase === 'roundEnd') { s = L.nextRound(s, ps); rondas++; continue; }
+    if (s.phase === 'roundEnd') { s = sinUndefined(L.nextRound(s, ps)); rondas++; continue; }
     const elige = Object.fromEntries(L.vivos(s).map((u) => [u, elegirAl(L.manoDe(s, u))]));
     const presas = Object.fromEntries(L.vivos(s).map((u) => [u, elegirAl(L.presasDe(elige[u])) ?? 5]));
     const antes = L.vivos(s).length;
