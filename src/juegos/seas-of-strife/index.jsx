@@ -68,8 +68,8 @@ const TRAZOS = [
 const ESTRELLA = 'M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z';
 const Emblema = ({ p, class: c }) => <svg class={c} viewBox="0 0 24 24" aria-hidden="true"><path d={TRAZOS[p]} /></svg>;
 
-// Carta: número grande en el centro, índice arriba a la izquierda (lo que se ve con las cartas juntas)
-// y debajo la escala del palo: una barra por carta, la más alta arriba; la tuya resaltada y las más bajas rellenas.
+// Carta (propuesta de Antonio): número grande en el centro y abajo, número de esquina grande arriba a la izquierda,
+// emblema grande arriba a la derecha y, a la izquierda, emblema pequeño y la escala del palo: una barra por carta, la más alta arriba; la tuya resaltada y las más bajas rellenas.
 export function Carta({ n, mini, sel, off, ancla, onClick, quien, gana }) {
   const p = paloDe(n);
   const palo = PALOS[p];
@@ -82,13 +82,11 @@ export function Carta({ n, mini, sel, off, ancla, onClick, quien, gana }) {
     <Tag class={cls} style={{ '--c': palo.hex }} data-carta={n} onClick={onClick} disabled={onClick ? off : undefined}
       aria-label={`${n} ${palo.color}, ${fig ? 'Figura' : `${rangoEnPalo(n)}.ª de ${tamanoPalo(p)} del palo`}`} title={`${palo.nombre} (${palo.color})`}>
       <span class="ss-cara">
+        <b class="ss-esquina">{n}</b>
         <Emblema p={p} class="ss-marca" />
         <span class="ss-num">{n}</span>
-        <span class="ss-esquina">
-          <b>{n}</b>
-          <Emblema p={p} />
-          {fig && <svg class="ss-estrella" viewBox="0 0 24 24" aria-hidden="true"><path d={ESTRELLA} /></svg>}
-        </span>
+        {fig && <svg class="ss-estrella" viewBox="0 0 24 24" aria-hidden="true"><path d={ESTRELLA} /></svg>}
+        <Emblema p={p} class="ss-palo" />
         <span class="ss-escala" aria-hidden="true">{escala}</span>
       </span>
       {ancla && <span class="ss-ancla" title="Con esta te llevarías la baza">⚓</span>}
