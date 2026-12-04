@@ -647,6 +647,16 @@ button.tm-carta.jugar:disabled { filter: saturate(.5) brightness(.8); outline-co
 .sh-identidad.fas { border-color: var(--fas); background: color-mix(in srgb, var(--fas) 18%, var(--card)); }
 .sh-identidad.hit { border-color: var(--hit); background: color-mix(in srgb, var(--hit) 30%, var(--card)); }
 .sh-identidad p { margin: 0; }
+.sh-sobre { display: grid; gap: 10px; justify-items: center; text-align: center; }
+.sh-sobre p { margin: 0; }
+.sh-sobre-dibujo { position: relative; width: 190px; height: 120px; border-radius: 10px; overflow: hidden;
+  background: linear-gradient(160deg, #e9dcc0, #cdb98f); box-shadow: 0 4px 0 #0006; }
+.sh-sobre-dibujo::before { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom right, transparent 49.5%, #0000001f 50%) left / 50% 100% no-repeat,
+  linear-gradient(to bottom left, transparent 49.5%, #0000001f 50%) right / 50% 100% no-repeat; }
+.sh-sobre-dibujo::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 62%; background: linear-gradient(160deg, #f3e8cf, #d8c59c);
+  clip-path: polygon(0 0, 100% 0, 50% 100%); filter: drop-shadow(0 2px 2px #0004); }
+.sh-sobre-sello { position: absolute; z-index: 1; left: 50%; top: 62%; transform: translate(-50%, -50%); width: 40px; height: 40px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #d9532e, #8f1d14); color: #fff; font-weight: 800; font-size: .8rem; display: grid; place-items: center; box-shadow: 0 2px 3px #0006; }
 .sh-rol-grande { font-family: var(--marker); font-size: 2.6rem; line-height: 1.1; }
 .sh-aviso { margin: 0; padding: 10px 12px; border-radius: 12px; background: #ffd16614; border: 1px dashed var(--accent); font-size: .95rem; text-align: center; }
 .sh-aviso.ok { border-color: var(--good); background: #3ecf7a14; }
