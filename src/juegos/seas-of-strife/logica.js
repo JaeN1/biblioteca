@@ -147,6 +147,8 @@ export function setupRound(s, players, round, retry = 0) {
     primera,
     hand: porJugador,
     history: s.history || null,
+    // Desempate: jugadores empatados en cabeza al terminar la partida (siguen jugando todos)
+    desempate: s.desempate || null,
   };
 }
 
@@ -205,14 +207,21 @@ function finishRound(s) {
   for (const u of order) score[u] = (score[u] || 0) + (s.tricks?.[u] || 0);
   const result = { rk: roundKey(s), tricks: { ...s.tricks } };
   const history = { ...(s.history || {}), [`r${s.round}`]: result.tricks };
-  const fin = order.some((u) => score[u] >= s.limite);
-  let winners = null;
-  if (fin) {
-    const min = Math.min(...order.map((u) => score[u]));
-    winners = order.filter((u) => score[u] === min).join(',');
-  }
-  return { ...s, phase: fin ? 'gameEnd' : 'roundEnd', score, result, history, winners, turn: null, lead: null };
+  const base = { ...s, score, result, history, turn: null, lead: null };
+  // En una ronda de desempate solo optan a ganar los que estaban empatados (si siguen en la partida)
+  const aspirantes = desempatados(s);
+  const fin = aspirantes.length > 0 || order.some((u) => score[u] >= s.limite);
+  if (!fin) return { ...base, phase: 'roundEnd', winners: null };
+  const optan = aspirantes.length ? aspirantes : order;
+  const min = Math.min(...optan.map((u) => score[u]));
+  const empatados = optan.filter((u) => score[u] === min);
+  // Empate en cabeza: otra ronda (la juegan todos) hasta que uno de ellos tenga menos puntos
+  if (empatados.length > 1) return { ...base, phase: 'roundEnd', winners: null, desempate: empatados.join(',') };
+  return { ...base, phase: 'gameEnd', winners: empatados.join(','), desempate: s.desempate || null };
 }
+
+// Empatados que siguen sentados en la partida (si se va uno, el desempate es entre los que quedan)
+export const desempatados = (s) => lista(s?.desempate).filter((u) => orderOf(s).includes(u));
 
 export function nextRound(s, players) {
   if (!s || s.phase !== 'roundEnd') return undefined;

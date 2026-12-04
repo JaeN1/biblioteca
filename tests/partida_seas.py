@@ -1,4 +1,4 @@
-"""Seas of Strife: ronda completa a 4 con tele (60 cartas), fin de ronda y reparto de la siguiente.
+"""Seas of Strife: ronda completa a 4 con tele (60 cartas), fin de ronda, reparto de la siguiente y desempate.
 
 Uso:  npm run build && npx vite preview --port 4175
       python tests/partida_seas.py http://localhost:4175/ [carpeta_capturas]
@@ -91,6 +91,30 @@ with sync_playwright() as pw:
     P['Beto'].click('[data-act=siguiente]')
     for q in P.values(): expect(q.locator('.ss-mano .ss-carta')).to_have_count(15)
     assert mano(P['Ana']) != manos['Ana'], 'manos nuevas'
+
+    # ---- Desempate: se fuerza un empate en cabeza al final de la ronda 2 ----
+    P['Ana'].evaluate('''(code) => new Promise((ok) => {
+      const req = indexedDB.open('biblioteca-demo', 1);
+      req.onsuccess = () => {
+        const db = req.result, st = db.transaction('kv', 'readwrite').objectStore('kv');
+        const g = st.get('tree');
+        g.onsuccess = () => {
+          const tree = g.result, s = tree.rooms[code].state, o = s.order.split(',');
+          s.phase = 'roundEnd'; s.desempate = o[1] + ',' + o[2];
+          s.score = { [o[0]]: 15, [o[1]]: 6, [o[2]]: 6, [o[3]]: 9 };
+          s.result = { rk: 'x', tricks: { [o[0]]: 5, [o[1]]: 3, [o[2]]: 3, [o[3]]: 4 } };
+          st.put(tree, 'tree').onsuccess = () => { new BroadcastChannel('biblioteca-demo').postMessage(1); ok(); };
+        };
+      };
+    })''', code)
+    expect(P['Ana'].locator('[data-desempate]')).to_contain_text('Beto y Carla')
+    expect(tv.locator('[data-desempate]')).to_be_visible()
+    expect(P['Ana'].locator('[data-act=siguiente]')).to_have_text('Jugar la ronda de desempate')
+    P['Ana'].screenshot(path=f'{SHOTS}/ss-06-empate.png')
+    P['Ana'].click('[data-act=siguiente]')
+    for q in P.values(): expect(q.locator('.ss-mano .ss-carta')).to_have_count(15)
+    expect(P['Dani'].locator('[data-desempate]')).to_be_visible()
+    tv.screenshot(path=f'{SHOTS}/ss-07-tele-desempate.png')
     print('Errores de página:', errors or 'ninguno')
     assert not errors
     br.close()

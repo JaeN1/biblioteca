@@ -16,7 +16,7 @@ export default function SeasOfStrife(props) {
   const admin = net.member;
   return (
     <main class="screen ss">
-      <Cabecera s={s} />
+      <Cabecera s={s} room={room} />
       {s.phase === 'deal' && <p class="hint center">Barajando y repartiendo… 🌊</p>}
       {s.phase === 'play' && (
         <>
@@ -69,13 +69,26 @@ export function Carta({ n, mini, sel, off, ancla, onClick, quien, gana }) {
   );
 }
 
-function Cabecera({ s }) {
+function Cabecera({ s, room }) {
   if (!s.gameId) return null;
   return (
     <div class="ss-cabecera">
       <span class="label">Ronda {s.round}{s.phase === 'play' ? ` · baza ${Math.min((s.trickN ?? 0) + 1, s.hand)} de ${s.hand}` : ''}</span>
       <span class="hint">Termina al llegar a {s.limite} puntos · gana quien menos tenga</span>
+      {s.phase !== 'gameEnd' && <AvisoDesempate s={s} players={room.players} />}
     </div>
+  );
+}
+
+// Empate en cabeza al llegar al límite: se juegan rondas hasta que uno de los empatados tenga menos puntos
+export function AvisoDesempate({ s, players, grande }) {
+  const emp = L.desempatados(s);
+  if (!emp.length) return null;
+  const nombres = emp.map((u) => nameOf(s, players, u));
+  return (
+    <p class={`ss-desempate${grande ? ' grande' : ''}`} data-desempate>
+      ⚡ Ronda de desempate entre <b>{nombres.join(' y ')}</b>: gana, de ellos, quien acabe con menos puntos (juegan todos).
+    </p>
   );
 }
 
@@ -108,6 +121,7 @@ export function Baza({ s, room, uid, grande }) {
   const last = s.last;
   const nom = (u) => nameOf(s, room.players, u);
   if (!baza.length) {
+    if (!last && s.phase !== 'play') return null;
     return (
       <section class={`card ss-baza${grande ? ' grande' : ''}`}>
         {last ? (
@@ -200,11 +214,14 @@ function FinRonda({ net, code, s, room }) {
       <Baza s={s} room={room} />
       <section class="card">
         <h1>Fin de la ronda {s.round}</h1>
+        {L.desempatados(s).length > 1 && (
+          <p class="ss-titular"><b>¡Empate en cabeza a {s.score?.[L.desempatados(s)[0]] || 0} puntos!</b></p>
+        )}
         <Puntos s={s} room={room} />
       </section>
       <button class="btn btn-primary btn-big" data-act="siguiente" disabled={busy}
         onClick={() => { setBusy(true); A.siguienteRonda(net, code, room).finally(() => setBusy(false)); }}>
-        Siguiente ronda
+        {L.desempatados(s).length ? 'Jugar la ronda de desempate' : 'Siguiente ronda'}
       </button>
       <p class="hint center">Cualquiera puede pulsar cuando estéis listos.</p>
     </>
@@ -218,6 +235,7 @@ function FinPartida({ s, room, onVolverALaSala }) {
       <section class="card winner">
         <span class="label">Fin de la partida</span>
         <h1>¡{w.length > 1 ? 'Ganan' : 'Gana'} {w.join(' y ')}!</h1>
+        {s.desempate && <p class="hint">tras el desempate</p>}
         <Puntos s={s} room={room} />
       </section>
       <button class="btn btn-primary btn-big" onClick={onVolverALaSala}>Volver a la sala para otra partida</button>
@@ -238,6 +256,7 @@ export function Tablero({ room }) {
         <span class="hint">a {s.limite} puntos · gana quien menos tenga</span>
       </div>
       {s.phase === 'gameEnd' && <h1 class="board-winner">¡{w.length > 1 ? 'Ganan' : 'Gana'} {w.join(' y ')}!</h1>}
+      {s.phase !== 'gameEnd' && <AvisoDesempate s={s} players={room.players} grande />}
       {s.phase === 'deal' && <p class="ss-board-fase">Barajando y repartiendo…</p>}
       <div class="ss-board-main">
         <div>{(s.phase === 'play' || s.phase === 'roundEnd' || s.phase === 'gameEnd') && <Baza s={s} room={room} grande />}</div>

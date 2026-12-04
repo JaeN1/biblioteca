@@ -525,3 +525,5 @@ button.ss-carta { cursor: pointer; }
 .ss-mesa.grande .ss-datos { font-size: inherit; }
 .ss-puntos.grande { font-size: clamp(1.1rem, 2vw, 2rem); }
 @media (max-width: 800px) { .ss-board-main { grid-template-columns: 1fr; } }
+.ss-desempate { margin: 0; padding: 8px 12px; border-radius: 12px; background: #ffd16618; border: 1px dashed var(--accent); text-align: center; }
+.ss-desempate.grande { font-size: clamp(1.1rem, 2vw, 2rem); padding: 14px; }

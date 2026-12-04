@@ -22,7 +22,8 @@ export default {
     'Figuras: la carta más alta de cada palo (10, 20, 29, 38, 47, 56, 65 y 74, con ★). Si se juega una Figura, su palo queda anulado: no cuenta para mandar y ninguna carta de ese palo gana la baza.',
     'Si todos los palos de la baza quedan anulados, se la lleva la carta más alta de la baza, sea del color que sea.',
     'Quien se lleva una baza abre la siguiente con la carta que quiera.',
-    'Al acabar las cartas, cada uno suma 1 punto por baza. La partida termina cuando alguien llega a 15 puntos (a 3 o 4 jugadores), 12 (a 5) o 10 (a 6). Gana quien tenga MENOS; si empatan, ganan todos ellos.',
+    'Al acabar las cartas, cada uno suma 1 punto por baza. La partida termina cuando alguien llega a 15 puntos (a 3 o 4 jugadores), 12 (a 5) o 10 (a 6). Gana quien tenga MENOS.',
+    'Desempate: si al terminar hay empate en cabeza, se juega otra ronda (la juegan todos) y gana, de los empatados, quien acabe con menos puntos. Si siguen empatados, otra más.',
     'Opción «Ayuda»: los móviles y la tele muestran quién se lleva la baza mientras se juega, y tu móvil marca con ⚓ las cartas con las que ahora mismo te la llevarías.',
   ],
 
@@ -39,6 +40,7 @@ export default {
     const top = clasificacion(state)[0];
     return {
       texto: state.phase === 'gameEnd' ? 'Partida terminada'
+        : state.desempate && state.phase !== 'roundEnd' ? `Desempate · baza ${(state.trickN ?? 0) + 1} de ${state.hand}`
         : state.phase === 'play' ? `Ronda ${state.round || 1} · baza ${(state.trickN ?? 0) + 1} de ${state.hand}`
         : `Ronda ${state.round || 1}`,
       marcador: top && Object.values(state.score || {}).some((v) => v > 0) ? `${state.names?.[top.uid] || '?'} ${top.puntos} (menos)` : null,
