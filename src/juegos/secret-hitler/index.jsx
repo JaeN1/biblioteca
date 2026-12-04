@@ -136,20 +136,32 @@ function textoEquipo(carta, s, room, uid) {
   return 'No sabes quiénes son los fascistas, pero ellos saben quién eres. Juega como un liberal convencido.';
 }
 
-// Al empezar: tu carta de identidad en grande hasta que pulsas «Entendido»
+// Al empezar: un sobre cerrado. Cada uno lo abre cuando nadie mira, ve su identidad y lo vuelve a cerrar.
+// Después se puede consultar cuando se quiera con «👁 Mi rol».
 function PrimeraVez({ s, carta, room, uid }) {
   const clave = `sh-visto-${s.gameId}`;
   const [visto, setVisto] = useState(() => { try { return !!sessionStorage.getItem(clave); } catch { return false; } });
+  const [abierto, setAbierto] = useState(false);
   if (!carta || visto) return null;
   const r = ROL[carta.rol];
-  const ok = () => { try { sessionStorage.setItem(clave, '1'); } catch { /* nada */ } setVisto(true); };
+  const cerrar = () => { try { sessionStorage.setItem(clave, '1'); } catch { /* nada */ } setAbierto(false); setVisto(true); };
+  if (!abierto) {
+    return (
+      <section class="card sh-sobre" data-sobre="cerrado">
+        <div class="sh-sobre-dibujo" aria-hidden="true"><span class="sh-sobre-sello">SH</span></div>
+        <p class="sh-fase"><b>Tu identidad secreta</b> está en este sobre.</p>
+        <p class="hint center">Tápate un poco antes de abrirlo para que nadie vea tu pantalla.</p>
+        <button class="btn btn-primary btn-big" data-act="revelar" onClick={() => setAbierto(true)}>✉ Revelar rol</button>
+      </section>
+    );
+  }
   return (
-    <section class={`card sh-identidad ${r.clase}`} data-identidad={carta.rol}>
+    <section class={`card sh-identidad ${r.clase}`} data-identidad={carta.rol} data-sobre="abierto">
       <span class="label">Tu identidad secreta · que no la vea nadie</span>
       <div class="sh-rol-grande">{r.icono} {r.nombre}</div>
       <p>{carta.rol === 'L' ? 'Eres del partido liberal.' : 'Eres del partido fascista.'} {textoEquipo(carta, s, room, uid)}</p>
-      <button class="btn btn-primary" data-act="entendido" onClick={ok}>Entendido</button>
-      <p class="hint">Puedes volver a verla con «👁 Mi rol», arriba.</p>
+      <button class="btn btn-primary" data-act="cerrar-sobre" onClick={cerrar}>Cerrar el sobre</button>
+      <p class="hint">Si se te olvida, vuelve a verla con «👁 Mi rol», arriba.</p>
     </section>
   );
 }

@@ -54,6 +54,11 @@ with sync_playwright() as pw:
     admin.click('[data-act=launch]')
 
     # ---- Identidades: la tele es el máster; cada uno ve solo lo suyo ----
+    # Sobre cerrado: nadie ve su rol hasta pulsar «Revelar rol»
+    for p in P.values(): expect(p.locator('[data-sobre=cerrado]')).to_be_visible()
+    for p in P.values(): expect(p.locator('[data-identidad]')).to_have_count(0)
+    P['Ana'].screenshot(path=f'{SHOTS}/sh-00-sobre.png')
+    for p in P.values(): p.click('[data-act=revelar]')
     for p in P.values(): expect(p.locator('[data-identidad]')).to_be_visible()
     expect(tv.locator('[data-master]')).to_be_visible()
     t = arbol(P['Ana']); s = t['rooms'][code]['state']
@@ -74,7 +79,8 @@ with sync_playwright() as pw:
         if rol[n] == 'L': assert fas not in txt and hit not in txt
     hitler = [k for k, r in rol.items() if r == 'H'][0]
     P[hitler].screenshot(path=f'{SHOTS}/sh-01-identidad.png')
-    for p in P.values(): p.click('[data-act=entendido]')
+    for p in P.values(): p.click('[data-act=cerrar-sobre]')
+    for p in P.values(): expect(p.locator('[data-sobre]')).to_have_count(0)
     P['Ana'].click('[data-act=mi-rol]')
     expect(P['Ana'].locator('[data-act=mi-rol]')).to_have_attribute('data-rol', rol['Ana'])
     P['Ana'].click('[data-act=mi-rol]')
@@ -193,7 +199,7 @@ with sync_playwright() as pw:
     P['Ana'].get_by_text('Volver a la sala para otra partida').click()
     expect(admin.locator('[data-act=launch]')).to_be_enabled()
     admin.click('[data-act=launch]')
-    for p in P.values(): expect(p.locator('[data-identidad]')).to_be_visible()
+    for p in P.values(): expect(p.locator('[data-sobre=cerrado]')).to_be_visible()
     s2 = st()
     assert s2['dealer'] in orden and s2['phase'] == 'nominar', s2
     print('Máster sin tele:', U[s2['dealer']])
