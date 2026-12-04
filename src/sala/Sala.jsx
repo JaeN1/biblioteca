@@ -64,7 +64,7 @@ export function Sala({ net, code, rooms, name, loaded }) {
           onApprove={(uid) => act(aprobarPantalla(net, code, uid))} onRemove={(uid) => act(quitarPantalla(net, code, uid))} />
       </section>
 
-      {phase === 'lobby' && canLaunch && (
+      {canLaunch && (
         <CambiarJuego ficha={ficha} room={room} onChange={(f) => act(cambiarJuego(net, code, room, f))} />
       )}
 

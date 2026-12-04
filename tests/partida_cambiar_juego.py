@@ -1,5 +1,6 @@
 """Cambiar de juego sin cerrar la sala: mismos jugadores, mismo código y la misma tele.
-Secret Hitler (individual) → Triangulación (equipos, se reparten solos) → lanzar → The Mind (máx. 4: sobran 2).
+Secret Hitler (individual) → Triangulación (equipos, se reparten solos) → lanzar → con la partida en marcha,
+terminarla y cambiar a The Mind desde la portada (máx. 4: sobran 2).
 
 Uso:  npm run build && npx vite preview --port 4175
       python tests/partida_cambiar_juego.py http://localhost:4175/ [carpeta_capturas]
@@ -25,17 +26,6 @@ def sala(p, code):
     return p.evaluate('''(code) => new Promise((ok) => {
       const req = indexedDB.open('biblioteca-demo', 1);
       req.onsuccess = () => { const g = req.result.transaction('kv').objectStore('kv').get('tree'); g.onsuccess = () => ok(g.result.rooms[code]); };
-    })''', code)
-
-def acabar(p, code):
-    p.evaluate('''(code) => new Promise((ok) => {
-      const req = indexedDB.open('biblioteca-demo', 1);
-      req.onsuccess = () => {
-        const st = req.result.transaction('kv', 'readwrite').objectStore('kv');
-        const g = st.get('tree');
-        g.onsuccess = () => { const t = g.result; t.rooms[code].state.phase = 'gameEnd';
-          st.put(t, 'tree').onsuccess = () => { new BroadcastChannel('biblioteca-demo').postMessage(1); ok(); }; };
-      };
     })''', code)
 
 with sync_playwright() as pw:
@@ -80,12 +70,14 @@ with sync_playwright() as pw:
     expect(tv.locator('.board-lobby')).to_have_count(0)
     tv.screenshot(path=f'{SHOTS}/cj-04-tele-triangulacion.png')
 
-    # ---- Otra partida y cambio desde la portada: → The Mind (máx. 4) ----
-    acabar(admin, code)   # (la partida termina)
+    # ---- Con la partida en marcha, desde la portada: terminarla y cambiar a The Mind (máx. 4) ----
     admin.goto(BASE + '#/')
-    admin.get_by_text('Otra partida en esta sala').click()
     admin.locator('.room [data-act=cambiar-juego]').click()
+    expect(admin.locator('.room .cambiar-juego')).to_contain_text('Se termina la partida de Triangulación en curso')
     admin.locator('.room [data-juego-sala=the-mind]').click()
+    assert sala(admin, code)['state']['phase'] != 'lobby', 'elegir no basta: hay que confirmar'
+    admin.screenshot(path=f'{SHOTS}/cj-05-terminar.png')
+    admin.click('.room [data-act=terminar-y-cambiar]')
     expect(admin.locator('.room .phase')).to_contain_text('The Mind')
     expect(admin.locator('.room .seat-J li')).to_have_count(4)
     r = sala(admin, code)
@@ -93,7 +85,9 @@ with sync_playwright() as pw:
     assert sentados == ['Ana', 'Beto', 'Carla', 'Dani'], sentados   # los dos últimos en llegar se levantan
     assert r['screens'], 'la tele sigue en la sala'
     expect(admin.locator('.room [data-act=launch]')).to_be_enabled()
-    admin.screenshot(path=f'{SHOTS}/cj-05-portada.png')
+    admin.screenshot(path=f'{SHOTS}/cj-06-portada.png')
+    expect(tv.locator('.board-lobby .label')).to_contain_text('The Mind')
+    for n in ['Ana', 'Beto', 'Carla', 'Dani']: expect(P[n].locator('.room').or_(P[n].locator('.code-card'))).to_be_visible()
 
     print('Errores de página:', errors or 'ninguno')
     assert not errors
