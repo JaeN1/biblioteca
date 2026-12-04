@@ -1,6 +1,6 @@
 {
-  "name": "Biblioteca de juegos",
-  "short_name": "Biblioteca",
+  "name": "LudotecAPP",
+  "short_name": "LudotecAPP",
   "description": "Juegos de mesa online con tu grupo.",
   "start_url": "./",
   "scope": "./",

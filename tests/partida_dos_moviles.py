@@ -36,7 +36,7 @@ with sync_playwright() as pw:
     admin = person(ctx, 'Org')
     admin.click('text=Acceso admin'); admin.fill('input[name=user]', 'org'); admin.fill('input[name=pass]', 'demo')
     admin.click('text=Entrar como admin'); expect(admin.locator('.badge-admin')).to_be_visible()
-    admin.click('[data-open=triangulacion]')
+    admin.click('.game-open[data-juego="triangulacion"]'); admin.click('[data-open="triangulacion"]')
     expect(admin.locator('[data-act=launch]')).to_be_disabled()
     a = person(ctx, 'MovilA'); a.click('.room [data-sit=A]')
     expect(admin.locator('[data-act=launch]')).to_be_disabled()   # falta el equipo B

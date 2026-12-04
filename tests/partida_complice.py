@@ -56,7 +56,7 @@ with sync_playwright() as pw:
     admin = person(ctx, 'Org')
     admin.click('text=Acceso admin'); admin.fill('input[name=user]', 'org'); admin.fill('input[name=pass]', 'demo')
     admin.click('text=Entrar como admin'); expect(admin.locator('.badge-admin')).to_be_visible()
-    admin.click('[data-open="artista-falso"]')
+    admin.click('.game-open[data-juego="artista-falso"]'); admin.click('[data-open="artista-falso"]')
     admin.locator('.room [data-opt=complice]').check()
     expect(admin.locator('.room [data-opt=complice]')).to_be_checked()
     P = {}

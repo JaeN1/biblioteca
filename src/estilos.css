@@ -262,12 +262,12 @@ h2 small, h4 small { color: var(--muted); font-weight: 500; }
 .carrusel-pista { position: relative; display: flex; gap: 0; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
   padding: 8px calc(50% - var(--w) / 2) 4px; outline: none; -webkit-overflow-scrolling: touch; }
 .carrusel-pista::-webkit-scrollbar { display: none; }
-.slide { --k: 1; --lado: 0; flex: 0 0 var(--w); scroll-snap-align: center; display: flex; flex-direction: column; align-items: center;
+.slide { --k: 1; --lado: 0; flex: 0 0 var(--w); min-width: 0; scroll-snap-align: center; display: flex; flex-direction: column; align-items: center;
   transform: translateX(calc(var(--lado) * var(--k) * -10%)) scale(calc(1 - var(--k) * .2));
   opacity: calc(1 - var(--k) * .5); transition: transform .08s linear; z-index: calc(10 - var(--k) * 5); position: relative; }
 .game-open { all: unset; cursor: pointer; display: block; width: 100%; border-radius: 14px; }
 .game-open:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
-.portada { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 14px; background: var(--bg-2);
+.portada { display: block; width: 100%; aspect-ratio: 3 / 4; min-height: 0; object-fit: cover; border-radius: 14px; background: var(--bg-2);
   border: 3px solid var(--game, var(--line)); box-shadow: 0 12px 28px #0009; user-select: none; }
 .portada-generica, .portada-vacia { display: grid; place-items: center; padding: 18px; text-align: center; overflow: hidden;
   background:
@@ -277,13 +277,14 @@ h2 small, h4 small { color: var(--muted); font-weight: 500; }
   text-shadow: 0 3px 0 color-mix(in srgb, var(--game) 60%, #000); }
 .portada-vacia { --game: var(--line); border-style: dashed; box-shadow: none; }
 .portada-vacia span { font-family: var(--marker); font-size: 3rem; color: var(--muted); }
-.slide-texto { width: 100%; text-align: center; margin-top: 12px; }
-.slide-texto h3 { margin: 0 0 4px; color: var(--game, var(--text)); }
-.slide-texto .meta { justify-content: center; }
-.slide-resumen { display: none; }
-.slide.activo .slide-resumen { display: block; color: var(--muted); font-size: .92rem; margin: 6px 0 0; }
-.slide-botones { display: flex; gap: 8px; justify-content: center; margin-top: 10px; }
-.slide-botones .btn { flex: 1; }
+.slide-texto { width: 100%; text-align: center; margin-top: 10px; overflow: hidden; }
+.slide-texto h3 { margin: 0 0 4px; color: var(--game, var(--text)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.slide-texto .meta { justify-content: center; gap: 4px 12px; }
+.portada-caja { position: relative; width: 100%; }
+.slide-menu { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: 10px; padding: 18px;
+  border-radius: 14px; background: color-mix(in srgb, var(--bg) 72%, transparent); backdrop-filter: blur(3px); animation: aparecer .15s ease-out; }
+.slide-menu .btn { width: 100%; }
+@keyframes aparecer { from { opacity: 0; } }
 .carrusel-nav { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 10px; }
 .flecha { all: unset; cursor: pointer; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%;
   border: 1px solid var(--line); background: var(--card); font-size: 1.4rem; line-height: 1; }

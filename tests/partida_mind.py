@@ -66,7 +66,7 @@ with sync_playwright() as pw:
     admin = person(ctx, 'Org')
     admin.click('text=Acceso admin'); admin.fill('input[name=user]', 'org'); admin.fill('input[name=pass]', 'demo')
     admin.click('text=Entrar como admin'); expect(admin.locator('.badge-admin')).to_be_visible()
-    admin.click('[data-open="the-mind"]')
+    admin.click('.game-open[data-juego="the-mind"]'); admin.click('[data-open="the-mind"]')
     code = admin.locator('.room .code').inner_text().strip()
 
     # ---- Asientos: 4 sin extensión, 6 con ella ----

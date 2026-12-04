@@ -56,7 +56,7 @@ with sync_playwright() as pw:
     admin = person(ctx, 'Org')
     admin.click('text=Acceso admin'); admin.fill('input[name=user]', 'org'); admin.fill('input[name=pass]', 'demo')
     admin.click('text=Entrar como admin'); expect(admin.locator('.badge-admin')).to_be_visible()
-    admin.click('[data-open="artista-falso"]')
+    admin.click('.game-open[data-juego="artista-falso"]'); admin.click('[data-open="artista-falso"]')
     code = admin.locator('.room .code').inner_text().strip()
 
     tv = person(ctx, 'TV salón', BASE + f'#/pantalla/{code}', vp={'width': 1280, 'height': 720})
@@ -135,7 +135,7 @@ with sync_playwright() as pw:
     tv.screenshot(path=f'{SHOTS}/af-08-tele-escapa.png')
 
     # ---- Otra sala: la app elige el título (sin Maestro) ----
-    admin.goto(BASE + '#/'); admin.click('[data-open="artista-falso"]')
+    admin.goto(BASE + '#/'); admin.click('.game-open[data-juego="artista-falso"]'); admin.click('[data-open="artista-falso"]')
     expect(admin.locator('.room.room-open')).to_have_count(1)
     room2 = admin.locator('.room.room-open')
     room2.locator('[data-opt=autoTitulo]').check()
