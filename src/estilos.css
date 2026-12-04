@@ -556,3 +556,79 @@ button.ss-carta { cursor: pointer; }
 @media (max-width: 800px) { .ss-board-main { grid-template-columns: 1fr; } }
 .ss-desempate { margin: 0; padding: 8px 12px; border-radius: 12px; background: #ffd16618; border: 1px dashed var(--accent); text-align: center; }
 .ss-desempate.grande { font-size: clamp(1.1rem, 2vw, 2rem); padding: 14px; }
+
+/* ---------- The Mind ---------- */
+.tm { --tm: #7b5cff; }
+.tm-cabecera { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.tm-marcador { display: flex; gap: 14px; font-size: 1.15rem; letter-spacing: .08em; }
+.tm-vidas { color: var(--bad); }
+.tm-estrellas { color: var(--accent); }
+.tm-marcador.grande { font-size: clamp(1.4rem, 3vw, 3rem); justify-content: center; }
+.tm-aviso { margin: 0; padding: 10px 12px; border-radius: 12px; background: #ffd16614; border: 1px dashed var(--accent); font-size: .95rem; text-align: center; }
+.tm-aviso.error { background: #ff5c7418; border-color: var(--bad); }
+.tm-aviso.grande { font-size: clamp(1.1rem, 2.2vw, 2.2rem); padding: 14px 20px; }
+.tm-carta { all: unset; box-sizing: border-box; position: relative; display: grid; place-items: center; aspect-ratio: 5 / 7; width: 48px;
+  border-radius: 10px; background: linear-gradient(160deg, #8f75ff, #5a3fd6); color: #fff; border: 2px solid #fff3; box-shadow: 0 3px 0 #0005; font-weight: 800; }
+.tm-carta .tm-num { font-size: 1.3rem; line-height: 1; text-shadow: 0 2px 3px #0006; }
+.tm-carta.grande { width: 120px; border-radius: 18px; }
+.tm-carta.grande .tm-num { font-size: 3.4rem; }
+.tm-carta.mini { width: 40px; border-radius: 8px; }
+.tm-carta.mini .tm-num { font-size: 1.05rem; }
+.tm-carta.vacia { background: transparent; border: 2px dashed var(--line); box-shadow: none; color: var(--muted); }
+.tm-carta.bocabajo { background: repeating-linear-gradient(45deg, #2f2b49 0 8px, #3a3560 8px 16px); }
+.tm-dorso { font-size: 2.4rem; color: var(--muted); }
+.tm-carta.mala { background: linear-gradient(160deg, #ff7a8c, #c8324a); outline: 3px solid var(--bad); outline-offset: 2px; }
+
+.tm-carta.fuera { opacity: .45; filter: grayscale(.6); }
+.tm-quien { position: absolute; bottom: -1.6em; left: 50%; transform: translateX(-50%); font-size: .72rem; font-weight: 600; color: var(--muted); white-space: nowrap; max-width: 130px; overflow: hidden; text-overflow: ellipsis; }
+button.tm-carta.jugar { cursor: pointer; width: 150px; outline: 3px solid var(--accent); outline-offset: 3px; transition: transform .1s; display: grid; grid-template-rows: 1fr auto; padding-bottom: 10px; }
+button.tm-carta.jugar:active { transform: scale(.95); }
+button.tm-carta.jugar:disabled { filter: saturate(.5) brightness(.8); outline-color: var(--line); }
+.tm-toca { font-size: .72rem; font-weight: 600; opacity: .85; }
+.tm-pila { display: grid; gap: 10px; }
+.tm-pila-centro { display: flex; gap: 18px; align-items: center; justify-content: center; padding-bottom: 1.6em; }
+.tm-pila-info { display: grid; gap: 4px; }
+.tm-anteriores { color: var(--muted); font-variant-numeric: tabular-nums; font-size: .9rem; }
+.tm-est { margin: 0; text-align: center; color: var(--muted); font-size: .9rem; }
+.tm-est b { color: var(--accent); }
+.tm-jugadores { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.tm-jugadores li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg-2); }
+.tm-jugadores li.listo { border-color: var(--good); }
+.tm-jugadores li.espera { border-style: dashed; }
+.tm-jugadores li.off { opacity: .55; }
+.tm-jugadores em { color: var(--muted); font-size: .8rem; }
+.tm-datos { display: flex; gap: 12px; color: var(--muted); font-variant-numeric: tabular-nums; font-size: .92rem; }
+.tm-quedan { color: var(--text); font-weight: 700; }
+.tm-mano { display: grid; gap: 14px; }
+.tm-mano.activa { border-color: var(--accent); }
+.tm-mi { display: grid; justify-items: center; gap: 12px; }
+.tm-resto { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: center; }
+.tm-vacia { margin: 0; text-align: center; color: var(--muted); }
+.tm-btn-mano.puesta { border-color: var(--good); color: var(--good); }
+.tm-acciones { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.tm-acciones .btn { flex: 1; }
+.tm-voto { padding: 10px 12px; border-radius: 12px; border: 1px dashed var(--accent); display: grid; gap: 8px; text-align: center; }
+.tm-voto p { margin: 0; }
+.tm-voto .row { display: flex; gap: 8px; justify-content: center; }
+.tm-fin { display: grid; gap: 10px; text-align: center; justify-items: center; }
+.tm-fin h1 { font-family: var(--marker); font-weight: 400; margin: 0; }
+.tm-titular, .tm-premio { margin: 0; }
+.tm-premio { color: var(--accent); font-weight: 700; }
+.tm-revelada { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; padding-bottom: 1.6em; }
+/* tele */
+.tm-board-main { display: grid; grid-template-columns: 2fr 1fr; gap: clamp(16px, 3vw, 40px); align-items: start; }
+.tm-board-fase { text-align: center; font-size: clamp(1.2rem, 2.4vw, 2.4rem); margin: 0 0 12px; }
+.tm-pila.grande { padding: clamp(16px, 2vw, 32px); font-size: clamp(1.1rem, 1.8vw, 1.8rem); }
+.tm-pila.grande .tm-carta.grande { width: clamp(160px, 18vw, 300px); border-radius: 24px; }
+.tm-pila.grande .tm-num { font-size: clamp(4rem, 9vw, 9rem); }
+.tm-pila.grande .tm-quien { font-size: clamp(1rem, 1.6vw, 1.6rem); }
+.tm-pila.grande .tm-anteriores { font-size: inherit; }
+.tm-pila.grande .tm-pila-info .label { font-size: clamp(.9rem, 1.4vw, 1.4rem); }
+.tm-pila.grande .hint { font-size: clamp(.95rem, 1.4vw, 1.4rem); }
+.tm-revelada.grande .tm-quien { font-size: clamp(.8rem, 1.1vw, 1.1rem); }
+.tm-jugadores.grande li { font-size: clamp(1rem, 1.8vw, 1.8rem); padding: 10px 16px; }
+.tm-jugadores.grande .tm-datos { font-size: inherit; }
+.tm-board-fin { display: grid; gap: 16px; justify-items: center; text-align: center; font-size: clamp(1.1rem, 2vw, 2rem); }
+.tm-revelada.grande .tm-carta { width: clamp(60px, 6vw, 100px); }
+.tm-revelada.grande .tm-num { font-size: clamp(1.6rem, 2.6vw, 2.6rem); }
+@media (max-width: 800px) { .tm-board-main { grid-template-columns: 1fr; } }

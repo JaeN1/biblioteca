@@ -3,9 +3,14 @@
 //   { tipo: 'equipos', equipos: ['A', 'B'], min: 1, max: 5 }  → un grupo por equipo
 //   { tipo: 'individual', min: 3, max: 8 }                     → un único grupo «J»
 //   { tipo: 'duelo' }                                          → dos grupos de un asiento: «1» y «2»
+// Si los asientos dependen de las opciones de la sala, la ficha puede tener además
+// `asientosSegun(settings)`, que devuelve la misma forma (p. ej. The Mind: 2–4, o 2–6 con la extensión).
 
-export function grupos(ficha) {
-  const a = ficha.asientos;
+export const asientosDe = (ficha, settings) =>
+  ficha.asientosSegun ? ficha.asientosSegun({ ...(ficha.opcionesPorDefecto || {}), ...(settings || {}) }) : ficha.asientos;
+
+export function grupos(ficha, settings) {
+  const a = asientosDe(ficha, settings);
   if (a.tipo === 'equipos') {
     return a.equipos.map((id) => ({ id, label: `Equipo ${id}`, min: a.min, max: a.max }));
   }
@@ -19,14 +24,16 @@ export const enGrupo = (players, g) => Object.entries(players || {})
   .filter(([, p]) => p.team === g).map(([uid, p]) => ({ uid, ...p }))
   .sort((a, b) => (a.joinedAt ?? 0) - (b.joinedAt ?? 0) || a.uid.localeCompare(b.uid));
 
-export const hayHueco = (players, ficha, g) => enGrupo(players, g).length < grupos(ficha).find((x) => x.id === g).max;
+export const hayHueco = (players, ficha, g, settings) => enGrupo(players, g).length < grupos(ficha, settings).find((x) => x.id === g).max;
 
-export const sePuedeLanzar = (players, ficha) =>
-  grupos(ficha).every((g) => { const n = enGrupo(players, g.id).length; return n >= g.min && n <= g.max; });
+export const sePuedeLanzar = (players, ficha, settings) =>
+  grupos(ficha, settings).every((g) => { const n = enGrupo(players, g.id).length; return n >= g.min && n <= g.max; });
 
-export function faltan(players, ficha) {
-  const gs = grupos(ficha);
-  if (ficha.asientos.tipo === 'duelo') return 'Faltan jugadores (2 asientos)';
-  if (ficha.asientos.tipo === 'equipos') return `Faltan jugadores (mín. ${gs[0].min} por equipo)`;
+export function faltan(players, ficha, settings) {
+  const gs = grupos(ficha, settings);
+  const tipo = asientosDe(ficha, settings).tipo;
+  if (gs.some((g) => enGrupo(players, g.id).length > g.max)) return `Sobran jugadores (máx. ${gs[0].max}${tipo === 'equipos' ? ' por equipo' : ''})`;
+  if (tipo === 'duelo') return 'Faltan jugadores (2 asientos)';
+  if (tipo === 'equipos') return `Faltan jugadores (mín. ${gs[0].min} por equipo)`;
   return `Faltan jugadores (mín. ${gs[0].min})`;
 }

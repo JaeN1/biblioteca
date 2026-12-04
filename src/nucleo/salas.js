@@ -32,7 +32,7 @@ export async function sentarse(net, rooms, code, ficha, grupo, name) {
   if (room.banned?.[net.uid]) throw new Error('Te han expulsado de esta sala.');
   const me = room.players?.[net.uid];
   if (me?.team === grupo) return;
-  if (!hayHueco(room.players, ficha, grupo)) throw new Error('No quedan asientos libres ahí.');
+  if (!hayHueco(room.players, ficha, grupo, room.settings)) throw new Error('No quedan asientos libres ahí.');
   if (phaseOf(room) !== 'lobby' && !ficha.entrarConLaPartidaEmpezada) throw new Error('La partida ya ha empezado.');
   const updates = {};
   for (const [c, r] of Object.entries(rooms)) {
@@ -50,7 +50,7 @@ export const cambiarOpcion = (net, code, key, value) => net.set(`rooms/${code}/s
 export async function lanzar(net, code, room, ficha) {
   const res = await net.transaction(`rooms/${code}/state`, (cur) => {
     if (cur?.phase && cur.phase !== 'lobby') return undefined;
-    if (!sePuedeLanzar(room.players, ficha)) return undefined;
+    if (!sePuedeLanzar(room.players, ficha, room.settings)) return undefined;
     return ficha.iniciar(room.players, { ...(ficha.opcionesPorDefecto || {}), ...(room.settings || {}) });
   });
   if (!res.committed) throw new Error('No se pudo lanzar: revisa que haya jugadores suficientes.');

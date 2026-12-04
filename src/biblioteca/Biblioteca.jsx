@@ -115,9 +115,9 @@ function SalaCard({ net, code, room: r, rooms, name, admin, act, online }) {
         {lobby && seated && <button class="btn btn-small" data-act="stand" onClick={() => act(levantarse(net, code))}>Levantarme</button>}
         {!lobby && seated && <a class="btn btn-small btn-primary" href={`#/sala/${code}`}>Volver a la partida</a>}
         {lobby && admin && (
-          <button class="btn btn-small btn-primary" data-act="launch" disabled={!sePuedeLanzar(r.players, ficha)}
+          <button class="btn btn-small btn-primary" data-act="launch" disabled={!sePuedeLanzar(r.players, ficha, r.settings)}
             onClick={() => act(lanzar(net, code, r, ficha))}>
-            {sePuedeLanzar(r.players, ficha) ? 'Lanzar partida' : faltan(r.players, ficha)}
+            {sePuedeLanzar(r.players, ficha, r.settings) ? 'Lanzar partida' : faltan(r.players, ficha, r.settings)}
           </button>
         )}
         {phase === 'gameEnd' && admin && <button class="btn btn-small" onClick={() => act(volverALaSala(net, code))}>Otra partida en esta sala</button>}
