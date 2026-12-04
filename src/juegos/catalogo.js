@@ -7,8 +7,9 @@ import theMind from './the-mind/ficha.js';
 import secretHitler from './secret-hitler/ficha.js';
 import skullKing from './skull-king/ficha.js';
 import preyAnotherDay from './prey-another-day/ficha.js';
+import schadenfreude from './schadenfreude/ficha.js';
 
-export const FICHAS = [triangulacion, artistaFalso, wavelength, seasOfStrife, theMind, secretHitler, skullKing, preyAnotherDay];
+export const FICHAS = [triangulacion, artistaFalso, wavelength, seasOfStrife, theMind, secretHitler, skullKing, preyAnotherDay, schadenfreude];
 
 // Las pantallas de cada juego se cargan solo al entrar en una partida suya
 const CARGADORES = {
@@ -20,6 +21,7 @@ const CARGADORES = {
   'secret-hitler': () => import('./secret-hitler/index.jsx'),
   'skull-king': () => import('./skull-king/index.jsx'),
   'prey-another-day': () => import('./prey-another-day/index.jsx'),
+  schadenfreude: () => import('./schadenfreude/index.jsx'),
 };
 
 // Portadas para el carrusel: basta con dejar `portada.jpg` (o .png / .webp) en la carpeta del juego
