@@ -73,7 +73,7 @@ tests/                     reglas (npm run test:rules) y recorrido completo en m
      y, opcionalmente, `export function Tablero({ room, ficha, net, code })` para las pantallas (solo datos públicos).
 2. Regístralo en `src/juegos/catalogo.js`.
 3. Juegos de cartas: para la tele, `src/nucleo/MesaRedonda.jsx` sienta a los jugadores alrededor de una mesa
-   (J1, J2… a la misma distancia) y pone delante de cada uno la carta que ha bajado (lo usan Seas of Strife, The Mind, Skull King y Prey Another Day).
+   (J1, J2… a la misma distancia) y pone delante de cada uno la carta que ha bajado (lo usan Seas of Strife, The Mind, Skull King, Prey Another Day y Schadenfreude).
 4. Portada (opcional) para el carrusel de la biblioteca: deja `portada.jpg` (o `.png` / `.webp`) en la carpeta
    del juego, en vertical 3:4 (p. ej. 600×800). Se detecta sola al compilar; si no hay, se dibuja una con el título y el color.
 
@@ -137,6 +137,7 @@ python tests/partida_seas.py http://localhost:4175/         # Seas of Strife: un
 python tests/partida_mind.py http://localhost:4175/         # The Mind: niveles, error, estrella, ¡Alto!, modo ciego y tele
 python tests/partida_skull.py http://localhost:4175/        # Skull King: partida entera a 4 con tele y todas las avanzadas (SK_SEED=n para variar)
 python tests/partida_prey.py http://localhost:4175/        # Prey Another Day: partida entera a 4 con tele (PAD_SEED=n para variar)
+python tests/partida_schaden.py http://localhost:4175/     # Schadenfreude: ronda a 4 con tele, siguiente ronda y fin de partida
 ```
 
 En modo demo cada pestaña es una persona, y se entra como admin con cualquier usuario y la
