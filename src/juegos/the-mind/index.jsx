@@ -1,5 +1,6 @@
 // Pantallas de The Mind una vez lanzada la partida.
 // El núcleo se encarga de la sala, los asientos y el lanzamiento; aquí solo vive el juego.
+import { MesaRedonda } from '../../nucleo/MesaRedonda.jsx';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { BotonConfirmar } from '../../nucleo/ui.jsx';
 import * as L from './logica.js';
@@ -329,6 +330,49 @@ function TituloFin({ s, grande }) {
 
 // ---------- Tablero para pantallas (tele, tablet en la mesa) ----------
 // Solo información pública: la pila, vidas, estrellas, cuántas cartas tiene cada uno. Las manos nunca.
+// Tele: mesa redonda con cada jugador en su sitio y, delante, la última carta que ha bajado a la pila.
+// En medio, la pila con la carta de arriba.
+function MesaTele({ s, room }) {
+  const pila = pilaDe(s.pila);
+  const top = pila.at(-1);
+  const asientos = orderOf(s).map((u) => {
+    const q = quedan(s, u);
+    const mias = pila.filter((c) => c.uid === u);
+    const ultima = mias.at(-1);
+    const listo = s.phase === 'concentrar' && s.listos?.[u];
+    const espera = s.phase === 'concentrar' && q > 0 && !listo;
+    return {
+      id: u,
+      nombre: nameOf(s, room.players, u),
+      clase: [listo && 'listo', espera && 'espera', room.players?.[u]?.online === false && 'off', top?.uid === u && 'gana'].filter(Boolean).join(' '),
+      datos: (
+        <>
+          {s.phase === 'concentrar' && q > 0 && <span>{listo ? '✋' : '…'}</span>}
+          {s.prop && q > 0 && <span title="Estrella">{s.prop?.si?.[u] ? '✦ sí' : '✦ ?'}</span>}
+          <span title="Cartas en la mano">🂠 {q}</span>
+        </>
+      ),
+      carta: ultima && (
+        <div class={`tm-jugada${top === ultima ? '' : ' anterior'}`}>
+          <Carta n={ultima.n} boca={s.ciego} />
+          {mias.length > 1 && <span class="tm-cuantas">{mias.length} jugadas</span>}
+        </div>
+      ),
+    };
+  });
+  const est = L.cartasEstrella(s);
+  const centro = (
+    <>
+      <span class="label tm-board-fase">{s.phase === 'concentrar' ? '✋ Concentración' : s.phase === 'play' ? '¡A jugar!' : ''}</span>
+      <span class="tm-cima" data-cima={top && !s.ciego ? top.n : undefined}>{!top ? '·' : s.ciego ? '?' : top.n}</span>
+      {top && <span class="tm-cima-quien">la última, de <b>{nameOf(s, room.players, top.uid)}</b></span>}
+      <span data-pila={pila.length}>{pila.length} {pila.length === 1 ? 'carta' : 'cartas'} en la pila · quedan {L.cartasEnJuego(s)} en las manos</span>
+      {est.length > 0 && <span class="tm-est">✦ Descartadas con estrella: {est.map((c) => c.n).join(' · ')}</span>}
+    </>
+  );
+  return <MesaRedonda asientos={asientos} centro={centro} clase="tm-mesa-redonda" />;
+}
+
 export function Tablero({ room }) {
   const s = room.state || {};
   const enNivel = ['concentrar', 'play', 'estrella'].includes(s.phase);
@@ -342,13 +386,7 @@ export function Tablero({ room }) {
       {enNivel && (
         <>
           <Avisos s={s} room={room} grande />
-          <div class="tm-board-main">
-            <Pila s={s} room={room} grande />
-            <aside>
-              {s.phase === 'concentrar' && <p class="tm-board-fase">✋ Concentración</p>}
-              <Jugadores s={s} room={room} grande />
-            </aside>
-          </div>
+          <MesaTele s={s} room={room} />
         </>
       )}
       {s.phase === 'nivel' && (

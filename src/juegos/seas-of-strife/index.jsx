@@ -1,5 +1,6 @@
 // Pantallas de Seas of Strife una vez lanzada la partida.
 // El núcleo se encarga de la sala, los asientos y el lanzamiento; aquí solo vive el juego.
+import { MesaRedonda } from '../../nucleo/MesaRedonda.jsx';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { BotonConfirmar } from '../../nucleo/ui.jsx';
 import * as L from './logica.js';
@@ -244,6 +245,48 @@ function FinPartida({ s, room, onVolverALaSala }) {
 
 // ---------- Tablero para pantallas (tele, tablet en la mesa) ----------
 // Solo información pública: la baza en la mesa, quién va, bazas y puntos. Las manos nunca.
+// Tele: mesa redonda con cada jugador en su sitio y la carta que ha bajado delante de él.
+// Si la baza aún no ha empezado, se ve la anterior (más apagada) con quién se la llevó.
+function MesaTele({ s, room }) {
+  const baza = bazaDe(s.trick);
+  const last = !baza.length ? s.last : null;
+  const cartas = last ? bazaDe(last.trick) : baza;
+  const g = baza.length && s.cfg?.ayuda ? ganadorDe(baza) : null;
+  const gana = last ? last.winner : g?.uid;
+  const nom = (u) => nameOf(s, room.players, u);
+  const asientos = orderOf(s).map((u) => {
+    const k = cartas.findIndex((c) => c.uid === u);
+    const quedan = (s.hand || 0) - L.numeros(s.usadas?.[u]).length;
+    return {
+      id: u,
+      nombre: nom(u),
+      clase: [s.turn === u && 'turno', room.players?.[u]?.online === false && 'off', gana === u && 'gana'].filter(Boolean).join(' '),
+      datos: <><span title="Cartas en la mano">🂠 {quedan}</span><span title="Bazas en esta ronda">⚑ {s.tricks?.[u] || 0}</span><span title="Puntos">{s.score?.[u] || 0} pt</span></>,
+      carta: k >= 0 && (
+        <div class={`ss-jugada${last ? ' anterior' : ''}`}>
+          <Carta n={cartas[k].n} gana={gana === u} />
+          <span class="ss-orden">{k + 1}.ª</span>
+        </div>
+      ),
+    };
+  });
+  const centro = last ? (
+    <>
+      <p class="ss-titular" data-ganador={nom(last.winner)}><b>{nom(last.winner)}</b> se lleva la baza {last.num} con el {last.n}</p>
+      <p class="hint">{last.why}</p>
+      <p class="ss-turno">Abre <b>{nom(s.turn)}</b></p>
+    </>
+  ) : baza.length ? (
+    <>
+      {g && <p class="ss-ayuda">Ahora se la llevaría <b>{nom(g.uid)}</b>. {porQue(g)}</p>}
+      <p class="ss-turno">Le toca a <b>{nom(s.turn)}</b></p>
+    </>
+  ) : (
+    <p class="ss-turno"><b>{nom(s.turn)}</b> abre la ronda con el {s.primera}</p>
+  );
+  return <MesaRedonda asientos={asientos} centro={centro} clase="ss-mesa-redonda" />;
+}
+
 export function Tablero({ room }) {
   const s = room.state || {};
   const w = L.winnersOf(s).map((u) => nameOf(s, room.players, u));
@@ -257,12 +300,13 @@ export function Tablero({ room }) {
       {s.phase === 'gameEnd' && <h1 class="board-winner">¡{w.length > 1 ? 'Ganan' : 'Gana'} {w.join(' y ')}!</h1>}
       {s.phase !== 'gameEnd' && <AvisoDesempate s={s} players={room.players} grande />}
       {s.phase === 'deal' && <p class="ss-board-fase">Barajando y repartiendo…</p>}
-      <div class="ss-board-main">
-        <div>{(s.phase === 'play' || s.phase === 'roundEnd' || s.phase === 'gameEnd') && <Baza s={s} room={room} grande />}</div>
-        <aside>
-          {s.phase === 'play' ? <Mesa s={s} room={room} grande /> : (s.phase === 'roundEnd' || s.phase === 'gameEnd') && <Puntos s={s} room={room} grande />}
-        </aside>
-      </div>
+      {s.phase === 'play' && <MesaTele s={s} room={room} />}
+      {(s.phase === 'roundEnd' || s.phase === 'gameEnd') && (
+        <div class="ss-board-main">
+          <div><Baza s={s} room={room} grande /></div>
+          <aside><Puntos s={s} room={room} grande /></aside>
+        </div>
+      )}
     </div>
   );
 }
