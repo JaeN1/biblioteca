@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { BotonConfirmar } from '../../nucleo/ui.jsx';
 import * as L from './logica.js';
 import * as A from './acciones.js';
+import ARTE from './arte/index.js';
 
 const { orderOf, nameOf, vivos, vivo, muertosDe, investigadosDe, histDe, PODERES } = L;
 
@@ -148,7 +149,7 @@ function PrimeraVez({ s, carta, room, uid }) {
   if (!abierto) {
     return (
       <section class="card sh-sobre" data-sobre="cerrado">
-        <div class="sh-sobre-dibujo" aria-hidden="true"><span class="sh-sobre-sello">SH</span></div>
+        <img class="sh-carta-rol" src={ARTE.rolDorso} alt="Carta de rol bocabajo" />
         <p class="sh-fase"><b>Tu identidad secreta</b> está en este sobre.</p>
         <p class="hint center">Tápate un poco antes de abrirlo para que nadie vea tu pantalla.</p>
         <button class="btn btn-primary btn-big" data-act="revelar" onClick={() => setAbierto(true)}>✉ Revelar rol</button>
@@ -158,7 +159,8 @@ function PrimeraVez({ s, carta, room, uid }) {
   return (
     <section class={`card sh-identidad ${r.clase}`} data-identidad={carta.rol} data-sobre="abierto">
       <span class="label">Tu identidad secreta · que no la vea nadie</span>
-      <div class="sh-rol-grande">{r.icono} {r.nombre}</div>
+      <img class="sh-carta-rol" src={ARTE.rol[carta.rol]} alt={`Tu rol: ${r.nombre}`} />
+      <div class="sh-rol-grande">{r.nombre}</div>
       <p>{carta.rol === 'L' ? 'Eres del partido liberal.' : 'Eres del partido fascista.'} {textoEquipo(carta, s, room, uid)}</p>
       <button class="btn btn-primary" data-act="cerrar-sobre" onClick={cerrar}>Cerrar el sobre</button>
       <p class="hint">Si se te olvida, vuelve a verla con «👁 Mi rol», arriba.</p>
@@ -169,33 +171,35 @@ function PrimeraVez({ s, carta, room, uid }) {
 export function Politica({ tipo, onClick, sel, mini, boca }) {
   const p = POL[tipo];
   const cls = ['sh-pol', boca ? 'boca' : tipo === 'L' ? 'lib' : 'fas', sel && 'sel', mini && 'mini'].filter(Boolean).join(' ');
-  const inner = boca ? <span class="sh-pol-ico">?</span> : <><span class="sh-pol-ico">{p.icono}</span><span class="sh-pol-nom">{p.nombre}</span></>;
+  const inner = boca ? <span class="sh-pol-ico">?</span> : <img src={ARTE.politica[tipo]} alt={`Política ${p.nombre.toLowerCase()}`} draggable={false} />;
   return onClick
     ? <button class={cls} data-pol={tipo} onClick={onClick}>{inner}</button>
     : <div class={cls} data-pol={boca ? undefined : tipo}>{inner}</div>;
 }
 
 // Los dos tableros, el contador de elecciones y el mazo
+// Centro de cada hueco de los tableros (en % del ancho de la imagen) y de los círculos del contador
+const HUECOS = {
+  lib: [21.1, 35.5, 49.9, 64.3, 79.2],
+  fas: [14.7, 28.5, 42.9, 57.3, 71.7, 86.2],
+  tracker: [34.4, 44.2, 54.0, 63.8],
+};
+
 export function Tablas({ s, grande }) {
-  const poderes = L.poderesDe(s.n || 5);
   return (
     <section class={`card sh-tablas${grande ? ' grande' : ''}`}>
-      <div class="sh-pista lib" data-lib={s.lib || 0}>
-        {Array.from({ length: L.LIB_GANA }, (_, i) => (
-          <div key={i} class={`sh-casilla${i < (s.lib || 0) ? ' llena' : ''}`}>{i < (s.lib || 0) ? '🕊' : i === L.LIB_GANA - 1 ? '🏆' : ''}</div>
+      <div class="sh-tablero lib" data-lib={s.lib || 0}>
+        <img src={ARTE.tablero.lib} alt="Tablero liberal" draggable={false} />
+        {Array.from({ length: s.lib || 0 }, (_, i) => (
+          <img key={i} class="sh-tab-pol" style={{ left: `${HUECOS.lib[i]}%` }} src={ARTE.politica.L} alt="" />
         ))}
+        <i class="sh-tab-tracker" style={{ left: `${HUECOS.tracker[Math.min(s.tracker || 0, 3)]}%` }} title="Contador de elecciones" />
       </div>
-      <div class="sh-pista fas" data-fas={s.fas || 0}>
-        {Array.from({ length: L.FAS_GANA }, (_, i) => {
-          const pd = poderes[i + 1];
-          return (
-            <div key={i} class={`sh-casilla${i < (s.fas || 0) ? ' llena' : ''}`} title={pd ? PODERES[pd].nombre : ''}>
-              {i < (s.fas || 0) ? '💀' : i === L.FAS_GANA - 1 ? '🏆' : pd ? PODERES[pd].icono : ''}
-              {i + 1 === L.HITLER_DESDE && <span class="sh-marca" title="Desde aquí, Hitler canciller gana">H</span>}
-              {i + 1 === L.VETO_DESDE && <span class="sh-marca veto" title="Derecho a veto">veto</span>}
-            </div>
-          );
-        })}
+      <div class="sh-tablero fas" data-fas={s.fas || 0}>
+        <img src={ARTE.tablero.fas[L.tableroDe(s.n || 5)]} alt="Tablero fascista" draggable={false} />
+        {Array.from({ length: s.fas || 0 }, (_, i) => (
+          <img key={i} class="sh-tab-pol" style={{ left: `${HUECOS.fas[i]}%` }} src={ARTE.politica.F} alt="" />
+        ))}
       </div>
       <div class="sh-contadores">
         <span class="sh-tracker" data-tracker={s.tracker || 0} title="Contador de elecciones">
@@ -331,8 +335,8 @@ function Votar({ net, code, s, uid }) {
     <>
       <p class="sh-fase">{fasePublica(s, (u) => nameOf(s, null, u))}</p>
       <div class="row sh-votos">
-        <button class={`sh-voto ja${mio === 'ja' ? ' sel' : ''}`} data-act="ja" disabled={busy} onClick={() => act(A.votar(net, code, true))}>¡Ja!</button>
-        <button class={`sh-voto nein${mio === 'nein' ? ' sel' : ''}`} data-act="nein" disabled={busy} onClick={() => act(A.votar(net, code, false))}>¡Nein!</button>
+        <button class={`sh-voto ja${mio === 'ja' ? ' sel' : ''}`} data-act="ja" disabled={busy} onClick={() => act(A.votar(net, code, true))}><img src={ARTE.voto.ja} alt="¡Ja! (sí)" draggable={false} /></button>
+        <button class={`sh-voto nein${mio === 'nein' ? ' sel' : ''}`} data-act="nein" disabled={busy} onClick={() => act(A.votar(net, code, false))}><img src={ARTE.voto.nein} alt="¡Nein! (no)" draggable={false} /></button>
       </div>
       <p class="hint center">
         {mio ? 'Has votado. Puedes cambiar tu voto hasta que vote el último.' : 'Vota en secreto: los votos se ven todos a la vez.'}
@@ -405,7 +409,7 @@ function Poder({ net, code, s, room, secret }) {
         <p class="sh-fase">{p.icono} Carta de partido de <b>{nom(s.objetivo)}</b>:</p>
         {inv ? (
           <div class={`sh-partido ${inv.partido === 'L' ? 'lib' : 'fas'}`} data-partido={inv.partido}>
-            {inv.partido === 'L' ? '🕊 Partido liberal' : '💀 Partido fascista'}
+            <img src={ARTE.partido[inv.partido]} alt={inv.partido === 'L' ? 'Partido liberal' : 'Partido fascista'} />
           </div>
         ) : <p class="hint center">Investigando…</p>}
         <p class="hint center">Solo tú lo ves. Puedes contarlo (o mentir).</p>

@@ -36,6 +36,7 @@ export default {
     'Algunas políticas fascistas dan un poder al presidente: investigar la lealtad de un jugador, convocar elecciones especiales, prever las 3 políticas de arriba del mazo o ejecutar a un jugador. Dependen del número de jugadores (se ven en el tablero).',
     'Un jugador ejecutado no puede hablar, votar ni formar gobierno. Si era Hitler, ganan los liberales; si no, no se desvela su rol.',
     'Derecho a veto: desde la 5.ª política fascista, el canciller puede proponer vetar las dos políticas; si el presidente acepta, se descartan y el contador de elecciones avanza.',
+    'Arte: Secret Hitler © Goat, Wolf & Cabbage (secrethitler.com), adaptado del port de Tabletop Simulator de FragaholiC y de la versión vectorial de Lee Yingtong Li. Licencia CC BY-NC-SA 4.0.',
     'La app guarda los roles y el mazo en la tele (si hay una pantalla activa) o, si no, en el primer móvil. Se debate en persona; en el móvil solo se vota, se eligen políticas y se usan los poderes.',
   ],
 

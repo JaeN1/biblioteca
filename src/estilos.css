@@ -956,3 +956,18 @@ button.pad-carta { cursor: pointer; }
 .pad-mesa-redonda .pad-titular { font-size: 1.3em; }
 .pad-mesa-redonda .mr-asiento.caza { border-color: var(--accent); }
 .pad-mesa-redonda .mr-asiento.comido { opacity: .5; }
+
+/* Secret Hitler con el arte del print-and-play (CC BY-NC-SA 4.0) */
+.sh-carta-rol { width: min(220px, 60vw); aspect-ratio: auto; border-radius: 14px; box-shadow: 0 6px 18px #0008; }
+.sh-voto { padding: 0; background: none !important; border: 0; line-height: 0; border-radius: 12px; overflow: hidden; }
+.sh-voto img { width: 100%; height: auto; display: block; }
+.sh-voto.sel { box-shadow: 0 0 0 4px var(--accent), 0 4px 12px #0008; transform: translateY(-3px); }
+.sh-pol:not(.boca) { background: none; padding: 0; overflow: hidden; border-radius: 10px; line-height: 0; }
+.sh-pol img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.sh-partido { padding: 0; background: none !important; display: grid; justify-items: center; }
+.sh-partido img { width: min(220px, 60vw); border-radius: 14px; box-shadow: 0 6px 18px #0008; }
+.sh-tablero { position: relative; line-height: 0; }
+.sh-tablero > img:first-child { width: 100%; height: auto; border-radius: 8px; display: block; }
+.sh-tab-pol { position: absolute; top: 49.5%; width: 11.5%; transform: translate(-50%, -50%); border-radius: 4%; box-shadow: 0 2px 6px #0009; animation: sh-cae .35s ease-out; }
+.sh-tab-tracker { position: absolute; top: 88.5%; width: 3%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px #1d1b2e, 0 0 8px var(--accent); transition: left .3s; }
+@keyframes sh-cae { from { opacity: 0; transform: translate(-50%, -70%) scale(1.2); } }
