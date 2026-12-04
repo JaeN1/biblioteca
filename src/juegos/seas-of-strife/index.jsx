@@ -199,7 +199,7 @@ function Mano({ net, code, s, uid, mano, room }) {
       <div class="ss-cartas mano">
         {resto.map((n) => (
           <Carta key={n} n={n} sel={sel === n} ancla={anclas.includes(n)}
-            off={!miTurno || !ok.includes(n)} onClick={miTurno && ok.includes(n) ? () => setSel(n) : undefined} />
+            off={miTurno && !ok.includes(n)} onClick={miTurno && ok.includes(n) ? () => setSel(n) : undefined} />
         ))}
       </div>
       {miTurno && (
