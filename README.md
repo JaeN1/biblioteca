@@ -138,6 +138,7 @@ python tests/partida_mind.py http://localhost:4175/         # The Mind: niveles,
 python tests/partida_skull.py http://localhost:4175/        # Skull King: partida entera a 4 con tele y todas las avanzadas (SK_SEED=n para variar)
 python tests/partida_prey.py http://localhost:4175/        # Prey Another Day: partida entera a 4 con tele (PAD_SEED=n para variar)
 python tests/partida_schaden.py http://localhost:4175/     # Schadenfreude: ronda a 4 con tele, siguiente ronda y fin de partida
+python tests/partida_regicide.py http://localhost:4175/    # Regicide: a 3 con tele (atacar, defenderse, Bufón, pasar, victoria) y solitario
 ```
 
 En modo demo cada pestaña es una persona, y se entra como admin con cualquier usuario y la
