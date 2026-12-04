@@ -106,7 +106,7 @@ export function App() {
       <header class="top">
         <Marca />
         <div class="who">
-          {(route.sala || route.pantalla) && <a class="link" href="#/">← Biblioteca</a>}
+          {(route.sala || route.pantalla) && <a class="link" href="#/">← LudotecAPP</a>}
           <button class="link" onClick={() => setAskName(true)} title="Cambiar nombre">{name} ✎</button>
           {net.member
             ? <><span class="badge-admin">admin</span><button class="link" onClick={logout}>Salir de admin</button></>
@@ -132,7 +132,7 @@ function NameScreen({ initial, invite, onDone }) {
       <section class="card login">
         <h1>¡Hola! ¿Cómo te llamas?</h1>
         {invite && <p class="invite">Te han invitado a la sala <b>{invite}</b></p>}
-        <p class="hint">Es el nombre que verán los demás en la biblioteca y en las partidas.</p>
+        <p class="hint">Es el nombre que verán los demás en LudotecAPP y en las partidas.</p>
         <form onSubmit={(e) => { e.preventDefault(); const n = cleanName(v); if (n) onDone(n); }}>
           <label class="field"><span>Tu nombre</span>
             <input name="name" maxLength={20} autocomplete="nickname" value={v} onInput={(e) => setV(e.currentTarget.value)} required /></label>

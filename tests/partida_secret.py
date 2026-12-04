@@ -35,7 +35,7 @@ with sync_playwright() as pw:
     admin = person(ctx, 'Org')
     admin.click('text=Acceso admin'); admin.fill('input[name=user]', 'org'); admin.fill('input[name=pass]', 'demo')
     admin.click('text=Entrar como admin'); expect(admin.locator('.badge-admin')).to_be_visible()
-    admin.click('[data-open="secret-hitler"]')
+    admin.click('.game-open[data-juego="secret-hitler"]'); admin.click('[data-open="secret-hitler"]')
     code = admin.locator('.room .code').inner_text().strip()
     expect(admin.locator('.room .seat-J h4 small')).to_have_text('0/10')
 

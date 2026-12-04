@@ -1,4 +1,4 @@
-# Biblioteca de juegos
+# LudotecAPP
 
 Juegos de mesa online para jugar en grupo desde el móvil, sin servidor propio:
 **GitHub Pages** (web estática) + **Firebase** (Realtime Database y Auth, plan gratuito).

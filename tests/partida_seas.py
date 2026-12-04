@@ -29,7 +29,7 @@ with sync_playwright() as pw:
     admin = person(ctx, 'Org')
     admin.click('text=Acceso admin'); admin.fill('input[name=user]', 'org'); admin.fill('input[name=pass]', 'demo')
     admin.click('text=Entrar como admin'); expect(admin.locator('.badge-admin')).to_be_visible()
-    admin.click('[data-open="seas-of-strife"]')
+    admin.click('.game-open[data-juego="seas-of-strife"]'); admin.click('[data-open="seas-of-strife"]')
     code = admin.locator('.room .code').inner_text().strip()
 
     tv = person(ctx, 'TV salón', BASE + f'#/pantalla/{code}', vp={'width': 1280, 'height': 720})

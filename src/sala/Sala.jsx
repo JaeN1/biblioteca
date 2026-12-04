@@ -22,8 +22,8 @@ export function Sala({ net, code, rooms, name, loaded }) {
   const act = (p) => Promise.resolve(p).then(() => setError('')).catch((e) => setError(e.message || String(e)));
 
   if (!loaded) return <Mensaje text="Cargando sala…" />;
-  if (!room?.host) return <Mensaje title="Sala cerrada" text={`La sala ${code} no existe o la han cerrado.`} action={['Ir a la biblioteca', () => { location.hash = '#/'; }]} />;
-  if (room.banned?.[net.uid]) return <Mensaje title="Te han expulsado" text={`Un organizador te ha sacado de la sala ${code}.`} action={['Ir a la biblioteca', () => { location.hash = '#/'; }]} />;
+  if (!room?.host) return <Mensaje title="Sala cerrada" text={`La sala ${code} no existe o la han cerrado.`} action={['Volver a LudotecAPP', () => { location.hash = '#/'; }]} />;
+  if (room.banned?.[net.uid]) return <Mensaje title="Te han expulsado" text={`Un organizador te ha sacado de la sala ${code}.`} action={['Volver a LudotecAPP', () => { location.hash = '#/'; }]} />;
   if (!ficha) return <Mensaje title="Juego desconocido" text="Esta sala es de un juego que esta versión no conoce." />;
 
   // En juego y sentado: manda el juego

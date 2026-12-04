@@ -33,7 +33,7 @@ with sync_playwright() as pw:
     admin = person(ctx, 'Org')
     admin.click('text=Acceso admin'); admin.fill('input[name=user]', 'org'); admin.fill('input[name=pass]', 'demo')
     admin.click('text=Entrar como admin'); expect(admin.locator('.badge-admin')).to_be_visible()
-    admin.click('[data-open=triangulacion]')
+    admin.click('.game-open[data-juego="triangulacion"]'); admin.click('[data-open="triangulacion"]')
     admin.check('.room input[data-opt=vivaVoz]'); expect(admin.locator('.room input[data-opt=vivaVoz]')).to_be_checked()
     a = person(ctx, 'A1'); a.click('.room [data-sit=A]')
     b = person(ctx, 'B1'); b.click('.room [data-sit=B]')

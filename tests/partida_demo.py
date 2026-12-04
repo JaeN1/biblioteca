@@ -48,7 +48,7 @@ with sync_playwright() as pw:
 
     admin = person(ctx, 'Antonio')
     expect(admin.locator('.online-list li .status').first).to_have_text('en espera')
-    admin.click('.game-open')
+    admin.click('.game-open'); admin.click('.slide-menu >> text=Ver reglas')
     expect(admin.locator('.dialog')).to_contain_text('Cómo se juega')
     expect(admin.locator('.online-list')).to_contain_text('mirando Triangulación')
     shot(admin, '01-reglas'); admin.click('.dialog .close')
@@ -57,7 +57,7 @@ with sync_playwright() as pw:
     expect(admin.locator('.dialog .error')).to_contain_text('incorrectos')
     admin.fill('input[name=pass]', 'demo'); admin.click('text=Entrar como admin')
     expect(admin.locator('.badge-admin')).to_be_visible()
-    admin.click('[data-open=triangulacion]')
+    admin.click('.game-open[data-juego="triangulacion"]'); admin.click('[data-open="triangulacion"]')
     expect(admin.locator('.room')).to_have_count(1)
     code = admin.locator('.room .code').inner_text().strip(); print('sala', code)
 

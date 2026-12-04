@@ -5,7 +5,7 @@ import { enGrupo, grupos, hayHueco, asientosDe } from './asientos.js';
 export function Marca() {
   return (
     <a class="brand" href="#/">
-      <img src="./icon.svg" alt="" /><span>Biblioteca de juegos</span>
+      <img src="./icon.svg" alt="" /><span>LudotecAPP</span>
     </a>
   );
 }

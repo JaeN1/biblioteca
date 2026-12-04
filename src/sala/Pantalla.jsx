@@ -31,14 +31,14 @@ export function Pantalla({ net, code, rooms, name, loaded }) {
 
   if (!loaded) return <Mensaje text="Cargando sala…" />;
   if (!room?.host) return <Mensaje title="Sala cerrada" text={`La sala ${code} no existe o la han cerrado.`} />;
-  if (removed && room?.screens !== undefined && !screen) return <Mensaje title="Pantalla retirada" text="El organizador ha quitado esta pantalla de la sala." action={['Ir a la biblioteca', () => { location.hash = '#/'; }]} />;
+  if (removed && room?.screens !== undefined && !screen) return <Mensaje title="Pantalla retirada" text="El organizador ha quitado esta pantalla de la sala." action={['Volver a LudotecAPP', () => { location.hash = '#/'; }]} />;
   if (!screen) return <Mensaje text="Registrando pantalla…" />;
   if (!screen.approved) {
     return (
       <main class="screen center">
         <h1>Pantalla «{screen.name}»</h1>
         <p class="hint">Esperando a que el organizador active esta pantalla en la sala <b>{code}</b>.</p>
-        <p class="hint">Desde la biblioteca o la sala: «Pantallas» → «Activar».</p>
+        <p class="hint">Desde LudotecAPP o la sala: «Pantallas» → «Activar».</p>
       </main>
     );
   }
