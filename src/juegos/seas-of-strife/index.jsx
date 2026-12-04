@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { BotonConfirmar } from '../../nucleo/ui.jsx';
 import * as L from './logica.js';
 import * as A from './acciones.js';
+import '@fontsource/fraunces/latin-800.css';
 
 const { PALOS, paloDe, esFigura, rangoEnPalo, tamanoPalo, orderOf, bazaDe, ganadorDe, porQue, nameOf } = L;
 
@@ -53,17 +54,43 @@ function useDeberes(net, code, s) {
 
 // ---------- piezas ----------
 
+// Emblema de cada palo (trazos de 24×24), en el orden de L.PALOS
+const TRAZOS = [
+  'M4 18 H20 L18 21 H6 Z M12 3 V17 M12 4 L19 15 H12 M11 6 L6 15 H11', // Calma chicha: velero
+  'M12 21 V11 M12 15 L8 11 V6 M12 12 L16 8 V4 M8 8 L6 6 M16 6 L18 4.5 M12 11 V8', // Arrecife: coral
+  'M3 7 H15 M7 11 H21 M3 15 H17 M8 19 H19', // Niebla
+  'M3 13 H21 M7 13 L10 6 L12 8 L14 5 L17 13 M7 13 L5.5 17 L10 21 L16 20 L18.5 13', // Iceberg
+  'M3 19 L6 11 L10 7.5 L15 8.5 L19.5 13 L21 19 Z M10 7.5 L11 13 L6 11 M11 13 L19.5 13 M11 13 L13 19', // Rocas
+  'M7 14 H16.5 A3.5 3.5 0 0 0 16 7 A5 5 0 0 0 6.6 8 A3 3 0 0 0 7 14 Z M12.5 14 L10.5 18 H13.5 L11.5 22', // Tormenta
+  'M12 12 a1.5 1.5 0 0 1 1.5 1.5 a3 3 0 0 1 -3 3 a4.5 4.5 0 0 1 -4.5 -4.5 a6 6 0 0 1 6 -6 a7.5 7.5 0 0 1 7.5 7.5 a9 9 0 0 1 -1.5 5', // Remolino
+  'M8 21 C4 15 15.5 15 15.5 8.5 A3.5 3.5 0 0 0 8.5 8.5 A1.8 1.8 0 0 0 12 8.5 M15.5 8.5 C17 13 21 14 19 20 M10.5 18 h.01 M13.5 16.8 h.01' // Kraken: tentáculo
+];
+const ESTRELLA = 'M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z';
+const Emblema = ({ p, class: c }) => <svg class={c} viewBox="0 0 24 24" aria-hidden="true"><path d={TRAZOS[p]} /></svg>;
+
+// Carta: número grande en el centro, índice arriba a la izquierda (lo que se ve con las cartas juntas)
+// y debajo la escala del palo: una barra por carta, la más alta arriba; la tuya resaltada y las más bajas rellenas.
 export function Carta({ n, mini, sel, off, ancla, onClick, quien, gana }) {
   const p = paloDe(n);
   const palo = PALOS[p];
-  const cls = ['ss-carta', mini && 'mini', esFigura(n) && 'figura', sel && 'sel', off && 'off', gana && 'gana'].filter(Boolean).join(' ');
+  const fig = esFigura(n);
+  const cls = ['ss-carta', mini && 'mini', fig && 'figura', sel && 'sel', off && 'off', gana && 'gana'].filter(Boolean).join(' ');
   const Tag = onClick ? 'button' : 'div';
+  const escala = [];
+  for (let v = palo.max; v >= palo.min; v--) escala.push(<i key={v} class={v === n ? 'yo' : v < n ? 'bajo' : undefined} />);
   return (
     <Tag class={cls} style={{ '--c': palo.hex }} data-carta={n} onClick={onClick} disabled={onClick ? off : undefined}
-      aria-label={`${n} ${palo.color}${esFigura(n) ? ', Figura' : ''}`} title={`${palo.nombre} (${palo.color})`}>
-      <span class="ss-icono">{palo.icono}</span>
-      <span class="ss-num">{n}</span>
-      <span class="ss-rango">{esFigura(n) ? '★' : `${rangoEnPalo(n)}/${tamanoPalo(p)}`}</span>
+      aria-label={`${n} ${palo.color}, ${fig ? 'Figura' : `${rangoEnPalo(n)}.ª de ${tamanoPalo(p)} del palo`}`} title={`${palo.nombre} (${palo.color})`}>
+      <span class="ss-cara">
+        <Emblema p={p} class="ss-marca" />
+        <span class="ss-num">{n}</span>
+        <span class="ss-esquina">
+          <b>{n}</b>
+          <Emblema p={p} />
+          {fig && <svg class="ss-estrella" viewBox="0 0 24 24" aria-hidden="true"><path d={ESTRELLA} /></svg>}
+        </span>
+        <span class="ss-escala" aria-hidden="true">{escala}</span>
+      </span>
       {ancla && <span class="ss-ancla" title="Con esta te llevarías la baza">⚓</span>}
       {quien && <span class="ss-quien">{quien}</span>}
     </Tag>
