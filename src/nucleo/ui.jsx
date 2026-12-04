@@ -1,6 +1,6 @@
 // Piezas de interfaz comunes a la biblioteca y a las salas
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { enGrupo, grupos, hayHueco } from './asientos.js';
+import { enGrupo, grupos, hayHueco, asientosDe } from './asientos.js';
 
 export function Marca() {
   return (
@@ -56,7 +56,7 @@ export function BotonConfirmar({ class: cls = 'btn btn-small', label, confirm, o
 
 // Asientos de una sala según el tipo del juego (equipos, individual, duelo)
 export function Asientos({ room, ficha, uid, admin, onSit, onKick, onScreen, playing, destacados = [], etiquetaDestacado = '' }) {
-  const gs = grupos(ficha);
+  const gs = grupos(ficha, room.settings);
   const me = room.players?.[uid];
   const banned = room.banned?.[uid];
   const lateOk = !playing || ficha.entrarConLaPartidaEmpezada;
@@ -64,11 +64,11 @@ export function Asientos({ room, ficha, uid, admin, onSit, onKick, onScreen, pla
     <div class={`seats seats-${gs.length}`}>
       {gs.map((g) => {
         const list = enGrupo(room.players, g.id);
-        const canSit = onSit && !banned && lateOk && me?.team !== g.id && hayHueco(room.players, ficha, g.id);
+        const canSit = onSit && !banned && lateOk && me?.team !== g.id && hayHueco(room.players, ficha, g.id, room.settings);
         return (
           <div class={`seat-col seat-${g.id}`} key={g.id}>
             <h4>
-              {ficha.asientos.tipo === 'equipos' && <span class={`tag tag-${g.id}`}>{g.id}</span>}
+              {asientosDe(ficha, room.settings).tipo === 'equipos' && <span class={`tag tag-${g.id}`}>{g.id}</span>}
               {g.label} <small>{list.length}/{g.max}</small>
             </h4>
             <ul>

@@ -57,7 +57,7 @@ export function Pantalla({ net, code, rooms, name, loaded }) {
           {qr && <img class="qr board-qr" src={qr} alt={`QR de la sala ${code}`} />}
         </div>
         <div class="board-seats">
-          {grupos(ficha).map((g) => (
+          {grupos(ficha, room.settings).map((g) => (
             <div class={`seat-col seat-${g.id}`} key={g.id}>
               <h2>{g.label}</h2>
               <ul>{enGrupo(room.players, g.id).map((p) => <li key={p.uid}>{p.name}</li>)}</ul>

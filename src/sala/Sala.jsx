@@ -67,9 +67,9 @@ export function Sala({ net, code, rooms, name, loaded }) {
           <h2>Opciones</h2>
           <Opciones ficha={ficha} settings={room.settings} editable={isHost} onChange={(k, v) => act(cambiarOpcion(net, code, k, v))} />
           {canLaunch ? (
-            <button class="btn btn-primary btn-big" data-act="launch" disabled={!sePuedeLanzar(room.players, ficha)}
+            <button class="btn btn-primary btn-big" data-act="launch" disabled={!sePuedeLanzar(room.players, ficha, room.settings)}
               onClick={() => act(lanzar(net, code, room, ficha))}>
-              {sePuedeLanzar(room.players, ficha) ? 'Lanzar partida' : faltan(room.players, ficha)}
+              {sePuedeLanzar(room.players, ficha, room.settings) ? 'Lanzar partida' : faltan(room.players, ficha, room.settings)}
             </button>
           ) : <p class="hint center">{me ? 'Esperando a que el organizador lance la partida…' : 'Elige asiento para jugar.'}</p>}
         </section>
