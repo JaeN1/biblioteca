@@ -778,3 +778,13 @@ button.sh-pol { cursor: pointer; transition: transform .1s; }
 .mr-centro .label { font-size: .8em; }
 .tm-jugada:not(.anterior) .tm-carta { outline: 3px solid var(--accent); outline-offset: 2px; }
 .mr-centro .tm-board-fase { font-size: .8em; margin: 0; }
+
+/* Pantalla completa: icono en la barra de arriba; en la tele, botón flotante discreto abajo a la derecha */
+.fs-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; display: block; }
+.fs-btn.link { text-decoration: none; display: inline-flex; align-items: center; }
+.fs-btn.flotante { position: fixed; right: 16px; bottom: 16px; z-index: 20; display: inline-flex; align-items: center; gap: 8px;
+  font: inherit; font-size: .9rem; color: var(--text); background: color-mix(in srgb, var(--card) 85%, transparent);
+  border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; cursor: pointer; opacity: .55; transition: opacity .2s; }
+.fs-btn.flotante:hover, .fs-btn.flotante:focus-visible { opacity: 1; }
+.fs-btn.flotante.activa { opacity: .18; }
+.fs-btn.flotante.activa:hover { opacity: 1; }
