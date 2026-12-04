@@ -101,7 +101,7 @@ export function responder(s, uid, carta) {
   const t = {
     ...s,
     resp: { ...(s.resp || {}), [uid]: si ? 's' : 'n' },
-    jugada: si ? { ...(s.jugada || {}), [uid]: carta } : s.jugada,
+    jugada: si ? { ...(s.jugada || {}), [uid]: carta } : (s.jugada || null),
   };
   return resolverSiCompleto(t);
 }

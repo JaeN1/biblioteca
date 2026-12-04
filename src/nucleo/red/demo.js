@@ -87,6 +87,14 @@ export async function createDemoNet() {
   await refresh();
   const memberName = getAt(tree, `members/${uid}`);
 
+  // Firebase rechaza cualquier valor `undefined` dentro de lo que se escribe: el modo demo también,
+  // para que los fallos salgan en las pruebas y no solo en la web
+  const comprobar = (v, ruta) => {
+    if (v === undefined) throw new Error(`[demo] valor undefined en ${ruta} (Firebase lo rechazaría)`);
+    if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) comprobar(x, `${ruta}/${k}`);
+    return v;
+  };
+
   const api = {
     mode: 'demo',
     uid,
@@ -94,9 +102,9 @@ export async function createDemoNet() {
     memberName: typeof memberName === 'string' ? memberName : '',
     stamp: () => Date.now(),
     get: async (path) => { await refresh(); return copy(getAt(tree, path)); },
-    set: (path, value) => write((t) => ({ tree: setAt(t, path, copy(value)) })),
+    set: (path, value) => write((t) => ({ tree: setAt(t, path, copy(comprobar(value, path))) })),
     update: (updates) => write((t) => {
-      for (const [p, v] of Object.entries(updates)) t = setAt(t, p, copy(v));
+      for (const [p, v] of Object.entries(updates)) t = setAt(t, p, copy(comprobar(v, p)));
       return { tree: t };
     }),
     remove: (path) => write((t) => ({ tree: setAt(t, path, null) })),
@@ -109,7 +117,7 @@ export async function createDemoNet() {
     async transaction(path, fn) {
       const res = await write((t) => {
         const next = fn(copy(getAt(t, path)));
-        return next === undefined ? undefined : { tree: setAt(t, path, copy(next)), value: next };
+        return next === undefined ? undefined : { tree: setAt(t, path, copy(comprobar(next, path))), value: next };
       });
       return res ? { committed: true, value: res.value } : { committed: false, value: copy(getAt(tree, path)) };
     },

@@ -183,7 +183,7 @@ export function fallo(s, uid, mano) {
   if (st.lives <= 0) return { ...st, phase: 'gameEnd', ganado: false, listos: null, prop: null, pend: null };
   // Durante el descarte de una estrella se sigue con ella; si no, a concentrarse otra vez
   const fase = s.phase === 'estrella' ? 'estrella' : 'concentrar';
-  return cerrarSiCompleto({ ...st, phase: fase, listos: nuevo ? null : s.listos, alto: null, prop: nuevo ? null : s.prop });
+  return cerrarSiCompleto({ ...st, phase: fase, listos: nuevo ? null : (s.listos || null), alto: null, prop: nuevo ? null : (s.prop || null) });
 }
 
 // ---------- estrella ninja ----------
