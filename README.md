@@ -3,7 +3,7 @@
 Juegos de mesa online para jugar en grupo desde el móvil, sin servidor propio:
 **GitHub Pages** (web estática) + **Firebase** (Realtime Database y Auth, plan gratuito).
 
-Publicada en <https://jaen1.github.io/biblioteca/>
+Publicada en <https://jaen1.github.io/ludotecapp/>
 
 ## Cómo se usa
 
