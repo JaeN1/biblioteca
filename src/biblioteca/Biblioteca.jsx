@@ -112,7 +112,7 @@ function SalaCard({ net, code, room: r, rooms, name, admin, act, online }) {
       {lobby && (admin || isHost) && (
         <Opciones ficha={ficha} settings={r.settings} editable={isHost || admin} onChange={(k, v) => act(cambiarOpcion(net, code, k, v))} />
       )}
-      {lobby && admin && <CambiarJuego compacto ficha={ficha} room={r} onChange={(f) => act(cambiarJuego(net, code, r, f))} />}
+      {admin && <CambiarJuego compacto ficha={ficha} room={r} onChange={(f) => act(cambiarJuego(net, code, r, f))} />}
       <div class="row actions">
         {lobby && seated && <button class="btn btn-small" data-act="stand" onClick={() => act(levantarse(net, code))}>Levantarme</button>}
         {!lobby && seated && <a class="btn btn-small btn-primary" href={`#/sala/${code}`}>Volver a la partida</a>}

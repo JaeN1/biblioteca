@@ -1,13 +1,16 @@
-// Cambiar de juego sin cerrar la sala (solo organizadores, en la sala de espera).
+// Cambiar de juego sin cerrar la sala (solo organizadores). Si hay una partida en marcha (o acabada),
+// se termina y la sala pasa al juego nuevo, lista para lanzar.
 // Lo usan la vista de sala y la tarjeta de sala de la portada.
 import { useEffect, useState } from 'preact/hooks';
 import { FICHAS, fichaDe } from '../juegos/catalogo.js';
 import { grupos } from '../nucleo/asientos.js';
 import { phaseOf, recolocarme } from '../nucleo/salas.js';
 
-// Cambiar de juego sin cerrar la sala (solo organizadores, en la sala de espera)
 export function CambiarJuego({ ficha, room, onChange, compacto }) {
   const [abierto, setAbierto] = useState(false);
+  const [elegido, setElegido] = useState(null);
+  const fase = phaseOf(room);
+  const enPartida = fase !== 'lobby' && fase !== 'gameEnd';
   const n = Object.keys(room.players || {}).length;
   // ¿Cabéis todos? (con las opciones por defecto o activando las que amplían asientos, p. ej. la extensión de The Mind)
   const cabe = (f) => {
@@ -21,21 +24,27 @@ export function CambiarJuego({ ficha, room, onChange, compacto }) {
     <section class={`cambiar-juego${compacto ? '' : ' card'}`}>
       <div class="row-between">
         {compacto ? <span class="label">Juego: {ficha.titulo}</span> : <h2>Juego: {ficha.titulo}</h2>}
-        <button class="btn btn-small" data-act="cambiar-juego" onClick={() => setAbierto(!abierto)}>{abierto ? 'Cerrar' : 'Cambiar de juego'}</button>
+        <button class="btn btn-small" data-act="cambiar-juego" onClick={() => { setAbierto(!abierto); setElegido(null); }}>{abierto ? 'Cerrar' : 'Cambiar de juego'}</button>
       </div>
       {abierto && (
         <>
-          <p class="hint">Mismos jugadores, mismo código y mismas pantallas. Si el juego nuevo se sienta de otra forma (equipos o individual), cada uno se recoloca solo.</p>
+          <p class="hint">Mismos jugadores, mismo código y mismas pantallas. Si el juego nuevo se sienta de otra forma (equipos o individual), cada uno se recoloca solo.
+            {fase !== 'lobby' && <b> Se termina la partida de {ficha.titulo}{enPartida ? ' en curso' : ''}.</b>}</p>
           <div class="juegos-sala">
             {FICHAS.map((f) => (
-              <button key={f.id} class={`juego-sala${f.id === ficha.id ? ' actual' : ''}${cabe(f) ? '' : ' no-cabe'}`} data-juego-sala={f.id}
+              <button key={f.id} class={`juego-sala${f.id === ficha.id ? ' actual' : ''}${elegido?.id === f.id ? ' elegido' : ''}${cabe(f) ? '' : ' no-cabe'}`} data-juego-sala={f.id}
                 style={{ '--game': f.color }} disabled={f.id === ficha.id}
-                onClick={() => { setAbierto(false); onChange(f); }}>
+                onClick={() => (enPartida ? setElegido(f) : (setAbierto(false), onChange(f)))}>
                 <b>{f.titulo}</b>
                 <small>👥 {f.jugadores}{cabe(f) ? '' : ` · sois ${n}`}</small>
               </button>
             ))}
           </div>
+          {elegido && (
+            <button class="btn btn-big danger" data-act="terminar-y-cambiar" onClick={() => { setAbierto(false); setElegido(null); onChange(elegido); }}>
+              Terminar la partida y cambiar a {elegido.titulo}
+            </button>
+          )}
         </>
       )}
     </section>

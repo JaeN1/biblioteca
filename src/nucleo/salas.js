@@ -57,10 +57,11 @@ export async function lanzar(net, code, room, ficha) {
 }
 
 // Cambiar de juego sin cerrar la sala: mismos jugadores, mismo código y mismas pantallas.
-// Solo en la sala de espera. Opciones por defecto del juego nuevo y fuera los secretos del anterior.
+// Si hay una partida (en marcha o acabada), primero se termina: la sala vuelve a espera
+// (las reglas solo dejan cambiar el juego así). Opciones por defecto del juego nuevo y fuera los secretos del anterior.
 export async function cambiarJuego(net, code, room, ficha) {
-  if (phaseOf(room) !== 'lobby') throw new Error('Primero vuelve a la sala.');
-  if (room.game === ficha.id) return;
+  if (room.game === ficha.id && phaseOf(room) === 'lobby') return;
+  if (phaseOf(room) !== 'lobby') await volverALaSala(net, code);
   await net.update({
     [`rooms/${code}/game`]: ficha.id,
     [`rooms/${code}/settings`]: ficha.opcionesPorDefecto || null,
