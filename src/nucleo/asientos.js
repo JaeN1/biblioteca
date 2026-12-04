@@ -37,3 +37,26 @@ export function faltan(players, ficha, settings) {
   if (tipo === 'equipos') return `Faltan jugadores (mín. ${gs[0].min} por equipo)`;
   return `Faltan jugadores (mín. ${gs[0].min})`;
 }
+
+// Al cambiar de juego en la sala, quien está en un grupo que el juego nuevo no tiene (p. ej. de
+// equipos A/B a individual) se recoloca solo. Todos calculan lo mismo: por orden de llegada, cada uno
+// va al grupo con menos gente que tenga hueco. Devuelve el grupo nuevo de `uid`, null si no tiene que
+// moverse o false si ya no cabe (se levanta y puede mirar o sentarse si alguien deja sitio).
+export function recolocar(players, ficha, settings, uid) {
+  const gs = grupos(ficha, settings);
+  const ids = gs.map((g) => g.id);
+  if (!players?.[uid] || ids.includes(players[uid].team)) return null;
+  const cuenta = Object.fromEntries(ids.map((id) => [id, enGrupo(players, id).length]));
+  const pendientes = Object.entries(players)
+    .filter(([, p]) => !ids.includes(p.team))
+    .map(([u, p]) => ({ u, t: p.joinedAt ?? 0 }))
+    .sort((a, b) => a.t - b.t || a.u.localeCompare(b.u));
+  for (const { u } of pendientes) {
+    const libres = gs.filter((g) => cuenta[g.id] < g.max);
+    if (!libres.length) { if (u === uid) return false; continue; }
+    const g = libres.reduce((a, b) => (cuenta[b.id] < cuenta[a.id] ? b : a));
+    cuenta[g.id]++;
+    if (u === uid) return g.id;
+  }
+  return false;
+}

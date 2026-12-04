@@ -26,7 +26,7 @@ export function Pantalla({ net, code, rooms, name, loaded }) {
     }
     if (screen) asked.current = true;
   }, [room?.host, !!screen]);
-  useEffect(() => { if (ficha) cargarTablero(ficha.id).then((T) => setTablero(() => T)); }, [ficha?.id]);
+  useEffect(() => { if (ficha) cargarTablero(ficha.id).then((T) => setTablero({ id: ficha.id, T })); }, [ficha?.id]);
   useEffect(() => { QRCode.toDataURL(link, { margin: 1, width: 360, color: { dark: '#1d1b2e', light: '#ffffff' } }).then(setQr).catch(() => {}); }, [link]);
 
   if (!loaded) return <Mensaje text="Cargando sala…" />;
@@ -44,7 +44,7 @@ export function Pantalla({ net, code, rooms, name, loaded }) {
   }
 
   const phase = phaseOf(room);
-  if (phase === 'lobby' || !Tablero) {
+  if (phase === 'lobby' || Tablero?.id !== ficha.id || !Tablero.T) {
     // Sala de espera: código, QR y quién está sentado, en grande
     return (
       <main class="board board-lobby" style={{ '--game': ficha.color }}>
@@ -68,5 +68,5 @@ export function Pantalla({ net, code, rooms, name, loaded }) {
       </main>
     );
   }
-  return <Tablero room={room} ficha={ficha} net={net} code={code} />;
+  return <Tablero.T room={room} ficha={ficha} net={net} code={code} />;
 }

@@ -2,8 +2,9 @@
 import { useEffect, useState } from 'preact/hooks';
 import QRCode from 'qrcode';
 import { cargarJuego, fichaDe } from '../juegos/catalogo.js';
+import { CambiarJuego } from './CambiarJuego.jsx';
 import { sePuedeLanzar, faltan } from '../nucleo/asientos.js';
-import { cambiarOpcion, expulsar, aprobarPantalla, quitarPantalla, convertirEnPantalla, lanzar, levantarse, phaseOf, sentarse, volverALaSala } from '../nucleo/salas.js';
+import { cambiarJuego, cambiarOpcion, expulsar, aprobarPantalla, quitarPantalla, convertirEnPantalla, lanzar, levantarse, phaseOf, sentarse, volverALaSala } from '../nucleo/salas.js';
 import { Asientos, Pantallas, Mensaje, Opciones } from '../nucleo/ui.jsx';
 
 export function Sala({ net, code, rooms, name, loaded }) {
@@ -17,7 +18,8 @@ export function Sala({ net, code, rooms, name, loaded }) {
 
   useEffect(() => net.subscribe(`secrets/${code}/${net.uid}`, setSecret), [code]);
   useEffect(() => { if (me) return net.presenceOnline(`rooms/${code}/players/${net.uid}`); }, [code, !!me]);
-  useEffect(() => { if (ficha) cargarJuego(ficha.id).then((C) => setJuego(() => C)); }, [ficha?.id]);
+  // El componente va con su id: si se cambia de juego, no se pinta el anterior con el estado del nuevo
+  useEffect(() => { if (ficha) cargarJuego(ficha.id).then((C) => setJuego({ id: ficha.id, C })); }, [ficha?.id]);
 
   const act = (p) => Promise.resolve(p).then(() => setError('')).catch((e) => setError(e.message || String(e)));
 
@@ -28,8 +30,8 @@ export function Sala({ net, code, rooms, name, loaded }) {
 
   // En juego y sentado: manda el juego
   if (phase !== 'lobby' && me) {
-    if (!Juego) return <Mensaje text="Cargando juego…" />;
-    return <Juego net={net} code={code} room={room} uid={net.uid} secret={secret} ficha={ficha}
+    if (Juego?.id !== ficha.id) return <Mensaje text="Cargando juego…" />;
+    return <Juego.C net={net} code={code} room={room} uid={net.uid} secret={secret} ficha={ficha}
       onVolverALaSala={() => act(volverALaSala(net, code))} />;
   }
 
@@ -62,10 +64,14 @@ export function Sala({ net, code, rooms, name, loaded }) {
           onApprove={(uid) => act(aprobarPantalla(net, code, uid))} onRemove={(uid) => act(quitarPantalla(net, code, uid))} />
       </section>
 
+      {phase === 'lobby' && canLaunch && (
+        <CambiarJuego ficha={ficha} room={room} onChange={(f) => act(cambiarJuego(net, code, room, f))} />
+      )}
+
       {phase === 'lobby' && (
         <section class="card">
           <h2>Opciones</h2>
-          <Opciones ficha={ficha} settings={room.settings} editable={isHost} onChange={(k, v) => act(cambiarOpcion(net, code, k, v))} />
+          <Opciones ficha={ficha} settings={room.settings} editable={isHost || net.member} onChange={(k, v) => act(cambiarOpcion(net, code, k, v))} />
           {canLaunch ? (
             <button class="btn btn-primary btn-big" data-act="launch" disabled={!sePuedeLanzar(room.players, ficha, room.settings)}
               onClick={() => act(lanzar(net, code, room, ficha))}>

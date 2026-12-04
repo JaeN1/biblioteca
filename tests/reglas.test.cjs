@@ -191,4 +191,23 @@ no(sh_('ana').write(`/rooms/${SH}/public/g7/r3`, 'H'), 'un jugador no se inventa
 no(sh_('tele').write(`/rooms/${SH}/state/phase`, 'gameEnd'), 'la tele no toca el estado: lo aplican los móviles');
 ok(sh_('ana').write(`/rooms/${SH}/state/phase`, 'votar'), 'los móviles aplican el estado');
 
+// ---------- Cambiar de juego sin cerrar la sala ----------
+const CJ = 'C4MB10';
+const cj = (phase) => targaryen.database(rules, {
+  rooms: { [CJ]: { host: 'zoe', game: 'triangulacion', createdAt: now, settings: { casual: false },
+    players: { ana: { name: 'Ana', team: 'A', joinedAt: now } }, state: { phase } } },
+  members: { zoe: 'Zoe', yago: 'Yago' },
+  secrets: { [CJ]: { ana: { key: 'x' } } },
+}, now);
+const cj_ = (phase, uid) => cj(phase).as({ uid, provider: 'anonymous' });
+const cambio = (f) => ({ [`rooms/${CJ}/game`]: 'secret-hitler', [`rooms/${CJ}/settings`]: null, [`rooms/${CJ}/state`]: { phase: 'lobby' }, [`secrets/${CJ}`]: null, ...f });
+ok(cj_('lobby', 'zoe').update('/', cambio()), 'quien abrió la sala cambia de juego en la sala de espera');
+ok(cj_('lobby', 'yago').update('/', cambio()), 'otro socio también puede cambiar de juego');
+no(cj_('guess', 'zoe').update('/', cambio()), 'con una partida en marcha no se cambia de juego');
+no(cj_('lobby', 'ana').update('/', cambio()), 'un jugador no cambia el juego');
+no(cj_('lobby', 'zoe').write(`/rooms/${CJ}/game`, 'x'.repeat(31)), 'nombre de juego demasiado largo');
+ok(cj_('lobby', 'yago').write(`/rooms/${CJ}/settings/casual`, true), 'un socio ajusta las opciones');
+no(cj_('lobby', 'ana').write(`/rooms/${CJ}/settings/casual`, true), 'un jugador no toca las opciones');
+ok(cj_('lobby', 'ana').write(`/rooms/${CJ}/players/ana/team`, 'J'), 'cada jugador se recoloca en el juego nuevo');
+
 console.log(`Reglas OK: ${n} comprobaciones`);
