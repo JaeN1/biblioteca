@@ -14,14 +14,14 @@ export const MAX_JUGADORES = 6;
 // ---------- cartas ----------
 
 export const PALOS = [
-  { id: 0, nombre: 'Calma chicha', color: 'naranja', icono: '⛵', min: 0, max: 10, hex: '#f59e0b' },
-  { id: 1, nombre: 'Arrecife', color: 'rojo', icono: '🪸', min: 11, max: 20, hex: '#e63946' },
-  { id: 2, nombre: 'Niebla', color: 'gris', icono: '🌫️', min: 21, max: 29, hex: '#8d94a3' },
-  { id: 3, nombre: 'Iceberg', color: 'azul', icono: '🧊', min: 31, max: 38, hex: '#3b82f6' },
-  { id: 4, nombre: 'Rocas', color: 'verde', icono: '🪨', min: 41, max: 47, hex: '#22a35a' },
-  { id: 5, nombre: 'Tormenta', color: 'morado', icono: '⛈️', min: 51, max: 56, hex: '#8b5cf6' },
-  { id: 6, nombre: 'Remolino', color: 'turquesa', icono: '🌀', min: 61, max: 65, hex: '#14b8a6' },
-  { id: 7, nombre: 'Kraken', color: 'granate', icono: '🐙', min: 71, max: 74, hex: '#a3243b' },
+  { id: 0, nombre: 'Calma chicha', color: 'naranja', icono: '⛵', min: 0, max: 10, hex: '#c2610f' },
+  { id: 1, nombre: 'Arrecife', color: 'rojo', icono: '🪸', min: 11, max: 20, hex: '#b8322a' },
+  { id: 2, nombre: 'Niebla', color: 'gris', icono: '🌫️', min: 21, max: 29, hex: '#59606b' },
+  { id: 3, nombre: 'Iceberg', color: 'azul', icono: '🧊', min: 31, max: 38, hex: '#245fa6' },
+  { id: 4, nombre: 'Rocas', color: 'verde', icono: '🪨', min: 41, max: 47, hex: '#2a7f45' },
+  { id: 5, nombre: 'Tormenta', color: 'morado', icono: '⛈️', min: 51, max: 56, hex: '#7346a3' },
+  { id: 6, nombre: 'Remolino', color: 'turquesa', icono: '🌀', min: 61, max: 65, hex: '#127f86' },
+  { id: 7, nombre: 'Kraken', color: 'granate', icono: '🐙', min: 71, max: 74, hex: '#7a1f35' },
 ];
 
 export const paloDe = (n) => PALOS.findIndex((p) => n >= p.min && n <= p.max);
