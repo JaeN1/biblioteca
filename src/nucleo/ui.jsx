@@ -10,6 +10,40 @@ export function Marca() {
   );
 }
 
+// Pantalla completa (móvil, tablet o tele). Si el navegador no la permite (p. ej. Safari en iPhone), no se muestra.
+const fsElemento = () => document.fullscreenElement || document.webkitFullscreenElement || null;
+const fsPosible = () => typeof document !== 'undefined' && !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+
+export function BotonPantallaCompleta({ flotante }) {
+  const [activa, setActiva] = useState(() => !!fsElemento());
+  useEffect(() => {
+    const cambio = () => setActiva(!!fsElemento());
+    document.addEventListener('fullscreenchange', cambio);
+    document.addEventListener('webkitfullscreenchange', cambio);
+    return () => { document.removeEventListener('fullscreenchange', cambio); document.removeEventListener('webkitfullscreenchange', cambio); };
+  }, []);
+  if (!fsPosible()) return null;
+  const alternar = () => {
+    const d = document.documentElement;
+    const p = fsElemento()
+      ? (document.exitFullscreen || document.webkitExitFullscreen).call(document)
+      : (d.requestFullscreen || d.webkitRequestFullscreen).call(d, { navigationUI: 'hide' });
+    Promise.resolve(p).catch(() => {});
+  };
+  const texto = activa ? 'Salir de pantalla completa' : 'Pantalla completa';
+  return (
+    <button class={`fs-btn${flotante ? ' flotante' : ' link'}${activa ? ' activa' : ''}`} data-act="pantalla-completa"
+      onClick={alternar} title={texto} aria-label={texto} aria-pressed={activa}>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        {activa
+          ? <path d="M9 3v6H3M15 3v6h6M9 21v-6H3M15 21v-6h6" />
+          : <path d="M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6" />}
+      </svg>
+      {flotante && <span>{activa ? 'Salir' : 'Pantalla completa'}</span>}
+    </button>
+  );
+}
+
 export function Mensaje({ title, text, action }) {
   return (
     <main class="screen center">

@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { connect } from './nucleo/red/index.js';
 import { cleanCode, cleanName, phaseOf } from './nucleo/salas.js';
-import { Marca, Mensaje, Modal } from './nucleo/ui.jsx';
+import { Marca, Mensaje, Modal, BotonPantallaCompleta } from './nucleo/ui.jsx';
 import { Biblioteca } from './biblioteca/Biblioteca.jsx';
 import { Sala } from './sala/Sala.jsx';
 import { Pantalla } from './sala/Pantalla.jsx';
@@ -107,6 +107,7 @@ export function App() {
         <Marca />
         <div class="who">
           {(route.sala || route.pantalla) && <a class="link" href="#/">← LudotecAPP</a>}
+          <BotonPantallaCompleta />
           <button class="link" onClick={() => setAskName(true)} title="Cambiar nombre">{name} ✎</button>
           {net.member
             ? <><span class="badge-admin">admin</span><button class="link" onClick={logout}>Salir de admin</button></>
@@ -118,6 +119,7 @@ export function App() {
         : route.sala
         ? <Sala net={net} code={route.sala} rooms={rooms || {}} loaded={rooms !== undefined} name={name} />
         : <Biblioteca net={net} name={name} online={online} rooms={rooms || {}} onViewing={setViewing} />}
+      {route.pantalla && <BotonPantallaCompleta flotante />}
       {login && <LoginModal net={net} rooms={rooms} presence={presence} onClose={() => setLogin(false)} />}
       {net.mode === 'demo' && <p class="demo-note">Modo demo: cada pestaña es una persona. Admin: cualquier usuario con la contraseña «demo».</p>}
     </>
