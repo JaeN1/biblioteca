@@ -119,6 +119,22 @@ export const aprobarPantalla = (net, code, uid) => net.set(`rooms/${code}/screen
 
 export const quitarPantalla = (net, code, uid) => net.remove(`rooms/${code}/screens/${uid}`);
 
+// Emparejar una tele con un código corto: la tele abre #/tv (o …/tv) y enseña 4 letras;
+// un socio las escribe en la sala y la tele pasa a ser pantalla activa sin teclear el código de la sala.
+const PIN_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+export const nuevoPin = () => Array.from({ length: 4 }, () => PIN_CHARS[Math.floor(Math.random() * PIN_CHARS.length)]).join('');
+export const limpiarPin = (s) => (s || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
+
+export async function emparejarTele(net, code, pin) {
+  const p = limpiarPin(pin);
+  const tele = p.length === 4 ? await net.get(`emparejar/${p}`) : null;
+  if (!tele?.uid) throw new Error(`No hay ninguna tele con el código ${p || '…'}. Revisa las letras de la pantalla.`);
+  return net.update({
+    [`rooms/${code}/screens/${tele.uid}`]: { name: cleanName(tele.name) || 'Tele', approved: true, at: net.stamp() },
+    [`emparejar/${p}`]: null,
+  });
+}
+
 // Un dispositivo sentado pasa a ser pantalla (deja su asiento; si el juego lo necesita, rehace la ronda)
 export function convertirEnPantalla(net, code, room, ficha, uid) {
   const p = room.players?.[uid];

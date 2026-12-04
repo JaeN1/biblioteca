@@ -210,4 +210,31 @@ ok(cj_('lobby', 'yago').write(`/rooms/${CJ}/settings/casual`, true), 'un socio a
 no(cj_('lobby', 'ana').write(`/rooms/${CJ}/settings/casual`, true), 'un jugador no toca las opciones');
 ok(cj_('lobby', 'ana').write(`/rooms/${CJ}/players/ana/team`, 'J'), 'cada jugador se recoloca en el juego nuevo');
 
+// Emparejar una tele con un código de 4 letras (#/tv)
+const em = targaryen.database(rules, {
+  rooms: { [CODE]: base.rooms[CODE] },
+  members: { zoe: 'Zoe' },
+  emparejar: { WXYZ: { uid: 'tele2', name: 'Tele', at: now } },
+}, now);
+const em_ = (uid) => em.as({ uid, provider: 'anonymous' });
+const tele = (uid) => ({ uid, name: 'Tele', at: now });
+ok(em_('tele1').write('/emparejar/ABCD', tele('tele1')), 'una tele reserva un código libre');
+no(em_('tele1').write('/emparejar/WXYZ', tele('tele1')), 'no se quita el código a otra tele');
+no(em_('tele1').write('/emparejar/ABCD', tele('otra')), 'no se reserva un código a nombre de otro');
+no(em_('tele1').write('/emparejar/ABC0', tele('tele1')), 'código con caracteres ambiguos');
+no(em_('tele1').write('/emparejar/ABCDE', tele('tele1')), 'código de más de 4');
+no(em_('tele1').write('/emparejar/ABCD', { ...tele('tele1'), extra: 1 }), 'sin campos extra');
+ok(em_('tele2').write('/emparejar/WXYZ', null), 'la tele suelta su código');
+no(em_('carla').write('/emparejar/WXYZ', null), 'otro jugador no borra el código de una tele');
+ok(em_('carla').read('/emparejar/WXYZ'), 'con sesión se lee un código concreto');
+no(em_('carla').read('/emparejar'), 'nadie lista todos los códigos');
+ok(em_('zoe').update('/', {
+  [`rooms/${CODE}/screens/tele2`]: { name: 'Tele', approved: true, at: now },
+  'emparejar/WXYZ': null,
+}), 'un socio conecta la tele a la sala con su código');
+no(em_('carla').update('/', {
+  [`rooms/${CODE}/screens/tele2`]: { name: 'Tele', approved: true, at: now },
+  'emparejar/WXYZ': null,
+}), 'quien no es socio no conecta teles');
+
 console.log(`Reglas OK: ${n} comprobaciones`);

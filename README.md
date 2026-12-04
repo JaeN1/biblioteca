@@ -17,7 +17,10 @@ Publicada en <https://jaen1.github.io/biblioteca/>
 
 Cada sala tiene su enlace (`…/#/sala/K7M2QX`) y QR, para entrar directamente.
 
-**Pantallas (tele, tablet en la mesa):** un dispositivo abre `…/#/pantalla/K7M2QX` y aparece en la
+**Pantallas (tele, tablet en la mesa):** lo más cómodo es abrir en la tele `jaen1.github.io/ludotecapp/tv`
+(sin pedir nombre): enseña un código de 4 letras y el admin lo escribe en la sala («📺 Pantallas» →
+«Conectar tele»); la tele pasa sola a la sala, ya activa. `404.html` convierte `…/tv` en `…/#/tv`.
+También vale que un dispositivo abra `…/#/pantalla/K7M2QX` y aparece en la
 sala como pantalla pendiente; el admin la **activa**. También puede convertir en pantalla a un
 dispositivo sentado (botón 📺). Una pantalla no juega: en la espera muestra el código, el QR y los
 asientos en grande, y durante la partida el **tablero público** del juego (en Triangulación, las
@@ -130,6 +133,7 @@ python tests/partida_demo.py http://localhost:4175/   # recorrido completo con 5
 python tests/partida_dos_moviles.py http://localhost:4175/   # un móvil por equipo
 python tests/partida_viva_voz.py http://localhost:4175/     # modo «A viva voz»
 python tests/partida_pantalla.py http://localhost:4175/     # pantallas (tele / tablet)
+python tests/partida_tele.py http://localhost:4175/         # tele con código de 4 letras (#/tv)
 python tests/partida_artista.py http://localhost:4175/      # Artista falso: 2 rondas con Maestro y una sin él
 python tests/partida_complice.py http://localhost:4175/     # Artista falso, variante «El cómplice»
 python tests/partida_wavelength.py http://localhost:4175/   # Wavelength: 2 contra 2 con tele

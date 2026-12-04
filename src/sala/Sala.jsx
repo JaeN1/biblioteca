@@ -4,7 +4,7 @@ import QRCode from 'qrcode';
 import { cargarJuego, fichaDe } from '../juegos/catalogo.js';
 import { CambiarJuego } from './CambiarJuego.jsx';
 import { sePuedeLanzar, faltan } from '../nucleo/asientos.js';
-import { cambiarJuego, cambiarOpcion, expulsar, aprobarPantalla, quitarPantalla, convertirEnPantalla, lanzar, levantarse, phaseOf, sentarse, volverALaSala } from '../nucleo/salas.js';
+import { cambiarJuego, cambiarOpcion, expulsar, aprobarPantalla, emparejarTele, quitarPantalla, convertirEnPantalla, lanzar, levantarse, phaseOf, sentarse, volverALaSala } from '../nucleo/salas.js';
 import { Asientos, Pantallas, Mensaje, Opciones } from '../nucleo/ui.jsx';
 
 export function Sala({ net, code, rooms, name, loaded }) {
@@ -61,6 +61,7 @@ export function Sala({ net, code, rooms, name, loaded }) {
 
       <section class="card">
         <Pantallas room={room} code={code} admin={net.member}
+          onPair={(pin) => act(emparejarTele(net, code, pin))}
           onApprove={(uid) => act(aprobarPantalla(net, code, uid))} onRemove={(uid) => act(quitarPantalla(net, code, uid))} />
       </section>
 

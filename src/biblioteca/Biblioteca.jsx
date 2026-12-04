@@ -3,7 +3,7 @@ import { useState } from 'preact/hooks';
 import { FICHAS, fichaDe } from '../juegos/catalogo.js';
 import { sePuedeLanzar, faltan } from '../nucleo/asientos.js';
 import {
-  abrirSala, sentarse, levantarse, lanzar, cerrarSalas, expulsar, aprobarPantalla, quitarPantalla, convertirEnPantalla, volverALaSala, cambiarOpcion, cambiarJuego, phaseOf, haceCuanto,
+  abrirSala, sentarse, levantarse, lanzar, cerrarSalas, expulsar, aprobarPantalla, emparejarTele, quitarPantalla, convertirEnPantalla, volverALaSala, cambiarOpcion, cambiarJuego, phaseOf, haceCuanto,
 } from '../nucleo/salas.js';
 import { Carrusel } from './Carrusel.jsx';
 import { CambiarJuego } from '../sala/CambiarJuego.jsx';
@@ -14,6 +14,7 @@ const statusText = (s) => {
   if (s.startsWith('viendo:')) return `mirando ${fichaDe(s.slice(7))?.titulo || 'un juego'}`;
   if (s.startsWith('sala:')) return `sentado en ${s.slice(5)}`;
   if (s.startsWith('jugando:')) return `jugando en ${s.slice(8)}`;
+  if (s === 'tele') return '📺 tele esperando código';
   if (s.startsWith('pantalla:')) return `📺 pantalla de ${s.slice(9)}`;
   return s;
 };
@@ -108,6 +109,7 @@ function SalaCard({ net, code, room: r, rooms, name, admin, act, online }) {
         onKick={(uid) => act(expulsar(net, code, r, ficha, uid))}
         onScreen={(uid) => act(convertirEnPantalla(net, code, r, ficha, uid))} />
       <Pantallas room={r} code={code} admin={admin}
+        onPair={(pin) => act(emparejarTele(net, code, pin))}
         onApprove={(uid) => act(aprobarPantalla(net, code, uid))} onRemove={(uid) => act(quitarPantalla(net, code, uid))} />
       {lobby && (admin || isHost) && (
         <Opciones ficha={ficha} settings={r.settings} editable={isHost || admin} onChange={(k, v) => act(cambiarOpcion(net, code, k, v))} />

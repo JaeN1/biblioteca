@@ -1,6 +1,7 @@
 // Piezas de interfaz comunes a la biblioteca y a las salas
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { enGrupo, grupos, hayHueco, asientosDe } from './asientos.js';
+import { limpiarPin } from './salas.js';
 
 export function Marca() {
   return (
@@ -163,11 +164,18 @@ export function Opciones({ ficha, settings, editable, onChange }) {
   );
 }
 
-// Pantallas de la sala (tele, tablet): el admin las activa o las quita
-export function Pantallas({ room, code, admin, onApprove, onRemove }) {
+// Pantallas de la sala (tele, tablet): el admin las conecta con el código de la tele, las activa o las quita
+export function Pantallas({ room, code, admin, onPair, onApprove, onRemove }) {
+  const [pin, setPin] = useState('');
   const list = Object.entries(room.screens || {});
-  const link = `${location.origin}${location.pathname}#/pantalla/${code}`;
+  const base = `${location.host}${location.pathname.replace(/index\.html$/, '')}`;
+  const link = `${base}#/pantalla/${code}`;
   if (!list.length && !admin) return null;
+  const pair = (e) => {
+    e.preventDefault();
+    if (pin.length !== 4) return;
+    Promise.resolve(onPair(pin)).finally(() => setPin(''));
+  };
   return (
     <div class="screens">
       <h4>📺 Pantallas</h4>
@@ -179,7 +187,17 @@ export function Pantallas({ room, code, admin, onApprove, onRemove }) {
           {admin && <BotonConfirmar class="link" label="Quitar" confirm="¿Quitar?" onConfirm={() => onRemove(uid)} />}
         </div>
       ))}
-      {admin && <p class="hint">Para añadir una tele o tablet, abre en ella <a href={`#/pantalla/${code}`}>{link.replace(/^https?:\/\//, '')}</a> y actívala aquí.</p>}
+      {admin && onPair && (
+        <form class="pair-tv" onSubmit={pair}>
+          <input name="pin" placeholder="Código de la tele" maxLength={4} autocomplete="off" autocapitalize="characters" spellcheck={false}
+            value={pin} onInput={(e) => setPin(limpiarPin(e.currentTarget.value))} />
+          <button class="btn btn-small" type="submit" data-act="pair-tv" disabled={pin.length !== 4}>Conectar tele</button>
+        </form>
+      )}
+      {admin && (
+        <p class="hint">Para añadir una tele o tablet, abre en ella <b>{base}tv</b> y escribe aquí el código de 4 letras que aparece.
+          {' '}También vale abrir <a href={`#/pantalla/${code}`}>{link}</a> y activarla.</p>
+      )}
     </div>
   );
 }
