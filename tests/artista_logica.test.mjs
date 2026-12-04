@@ -76,4 +76,23 @@ let c2b = L.vote(L.vote(L.vote(c2, 'beto', 'eva'), 'eva', 'dani'), 'dani', 'beto
 c2b = L.settleAccomplice(c2b, 'ana', R);
 assert.equal(c2b.result.outcome, 'adivina', 'empate: el cómplice se salva'); assert.deepEqual([c2b.score.carla, c2b.score.dani, c2b.score.ana], [2, 2, 2]);
 assert.ok(c2b.result.tally2);
+// ---------- Categoría oculta ----------
+let h = L.startGame(pl, { mostrarCategoria: false });
+h = L.startDrawing(h, 'ana', 'Animales');
+assert.equal(h.category, null, 'la categoría no va al estado');
+for (let i = 0; i < 8; i++) h = L.advanceTurn(h, i);
+for (const [v, x] of [['beto', 'carla'], ['carla', 'beto'], ['dani', 'carla'], ['eva', 'carla']]) h = L.vote(h, v, x);
+let hp = L.judgeFake(L.resolveVotes(h, 'carla', { fake: 'carla' }), 'beto', false, 'León', 0, 'Animales');
+assert.equal(hp.result.category, 'Animales'); assert.equal(hp.history[hp.result.rk].category, 'Animales');
+let hs = L.resolveVotes({ ...h, votes: { beto: 'eva', carla: 'beto', dani: 'eva', eva: 'carla' } }, 'carla', { fake: 'carla' });
+assert.equal(hs.result.category, null);
+hs = L.revealTitle(hs, 'León', 0, 'Animales'); assert.equal(hs.result.category, 'Animales');
+// Con cómplice y categoría oculta, la categoría llega al final por la 2.ª fase
+let hc = L.startDrawing({ ...L.startGame(pl, { complice: true, mostrarCategoria: false }), dealer: 'ana' }, 'ana', 'Animales', true);
+for (let i = 0; i < 8; i++) hc = L.advanceTurn(hc, i);
+for (const [v, x] of [['beto', 'carla'], ['carla', 'beto'], ['dani', 'carla'], ['eva', 'carla']]) hc = L.vote(hc, v, x);
+hc = L.settleAccomplice(L.judgeFake(L.resolveVotes(hc, 'carla', R), 'beto', false, 'León', 0, 'Animales'), 'dani', R);
+assert.equal(hc.result.category, 'Animales');
+// Por defecto se muestra (como en las reglas oficiales)
+assert.equal(L.startDrawing(L.startGame(pl, {}), 'ana', 'Animales').category, 'Animales');
 console.log('lógica OK');
