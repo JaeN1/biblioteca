@@ -881,3 +881,63 @@ button.sk-carta { cursor: pointer; }
 .sk-jugada.anterior { opacity: .55; }
 .sk-orden { font-size: .75em; color: var(--muted); }
 .sk-mesa-redonda .sk-titular { font-size: 1.2em; }
+
+/* ---------- Prey Another Day ---------- */
+.pad-cabecera { display: grid; gap: 2px; text-align: center; }
+.pad-mesa { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.pad-mesa li { display: grid; grid-template-columns: 1fr auto auto auto; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg-2); }
+.pad-mesa li.caza { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.pad-mesa li.comido { opacity: .55; }
+.pad-mesa li.pensando .pad-estado { color: var(--muted); }
+.pad-mesa li.off { opacity: .55; }
+.pad-mesa em, .pad-comida em { color: var(--muted); font-size: .8rem; font-style: normal; }
+.pad-usadas { letter-spacing: 1px; font-size: .9rem; }
+.pad-estado { font-size: .88rem; white-space: nowrap; }
+.pad-fichas { font-weight: 700; font-variant-numeric: tabular-nums; min-width: 3em; text-align: right; }
+.pad-elegir, .pad-cazar, .pad-llamada, .pad-ultima, .pad-comido { display: grid; gap: 10px; text-align: center; }
+.pad-elegir h2, .pad-cazar h2, .pad-comido p, .pad-ultima p, .pad-llamada p { margin: 0; }
+.pad-elegir.activa, .pad-cazar.activa { border-color: var(--accent); }
+.pad-mio { display: flex; align-items: center; gap: 12px; }
+.pad-mio p { margin: 0; }
+.pad-titular { font-size: 1.2rem; font-weight: 700; }
+.pad-registro { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; text-align: left; font-size: .92rem; }
+.pad-registro li { padding: 4px 8px; border-radius: 8px; background: var(--bg-2); }
+.pad-registro li.caza { background: #e0313122; font-weight: 600; }
+.pad-aviso { color: var(--accent); font-weight: 700; }
+.pad-cartas { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.pad-cartas.mano { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; padding-top: 8px; }
+.pad-cartas.presas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.pad-ultima .pad-cartas { padding-bottom: 20px; gap: 10px; }
+.pad-carta { all: unset; box-sizing: border-box; position: relative; display: grid; grid-template-rows: auto 1fr auto; justify-items: center; align-items: center;
+  aspect-ratio: 5 / 7; width: 100%; min-width: 0; padding: 4px 2px; border-radius: 10px; background: #fbfaf6; color: var(--c); border: 3px solid var(--c);
+  box-shadow: 0 3px 0 #0005; font-weight: 800; transition: transform .12s; text-align: center; }
+button.pad-carta { cursor: pointer; }
+.pad-carta.off { filter: grayscale(1) brightness(.6); opacity: .5; }
+.pad-carta.sel { transform: translateY(-8px); outline: 3px solid var(--accent); outline-offset: 2px; }
+.pad-carta.comido { filter: grayscale(.8); }
+.pad-carta.dorso { background: repeating-linear-gradient(45deg, #2f5d2c, #2f5d2c 8px, #3d7a3a 8px, #3d7a3a 16px); border-color: #1f3d1d; grid-template-rows: 1fr; }
+.pad-num { font-size: .95rem; line-height: 1; }
+.pad-icono { font-size: 1.8rem; line-height: 1; }
+.pad-nombre { font-size: .7rem; line-height: 1.05; }
+.pad-marca { position: absolute; top: 2px; right: 4px; font-size: 1rem; }
+.pad-quien { position: absolute; bottom: -20px; left: 50%; transform: translateX(-50%); font-size: .72rem; font-weight: 600; color: var(--muted); white-space: nowrap; max-width: 80px; overflow: hidden; text-overflow: ellipsis; }
+.pad-carta.mini { width: 58px; }
+.pad-carta.mini .pad-icono { font-size: 1.4rem; }
+.pad-comida { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.pad-comida th { font-size: .75rem; color: var(--muted); font-weight: 600; text-align: right; }
+.pad-comida td { padding: 6px 4px; border-top: 1px solid var(--line); text-align: right; }
+.pad-comida td:first-child { text-align: left; }
+.pad-comida tr.comido td:nth-child(2) { opacity: .6; }
+.pad-comida tr.gana td { color: var(--accent); }
+/* tele */
+.pad-board-caza { font-size: clamp(1.2rem, 2.2vw, 2.2rem); }
+.pad-board-fin { display: grid; gap: 12px; font-size: clamp(1rem, 1.6vw, 1.6rem); }
+.pad-comida.grande { font-size: clamp(1.1rem, 2vw, 2rem); }
+.pad-jugada { display: grid; justify-items: center; width: 100%; }
+.pad-jugada .pad-carta { width: 100%; border-radius: 12px; }
+.pad-jugada .pad-icono { font-size: clamp(1.6rem, 3.2vw, 3.4rem); }
+.pad-jugada .pad-nombre { font-size: clamp(.6rem, 1vw, 1.1rem); }
+.pad-mesa-redonda .pad-llamada, .pad-mesa-redonda .pad-ultima { background: transparent; border: 0; box-shadow: none; padding: 0; }
+.pad-mesa-redonda .pad-titular { font-size: 1.3em; }
+.pad-mesa-redonda .mr-asiento.caza { border-color: var(--accent); }
+.pad-mesa-redonda .mr-asiento.comido { opacity: .5; }
