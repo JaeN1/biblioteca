@@ -74,7 +74,9 @@ with sync_playwright() as pw:
         jugadas += 1
         if jugadas == 4:
             expect(tv.locator('.ss-titular')).to_contain_text('se lleva la baza 1')
-            assert '0' in tv.locator('.ss-baza').inner_text()
+            # Mesa redonda: el 0 sale delante de quien lo jugó (el que abría la ronda)
+            expect(tv.locator('.mesa-redonda .mr-asiento')).to_have_count(4)
+            expect(tv.locator('.mr-hueco [data-carta="0"]')).to_have_count(1)
 
     # ---- Fin de ronda: 15 bazas repartidas, la tele muestra la tabla ----
     for q in P.values(): expect(q.get_by_text('Fin de la ronda 1')).to_be_visible()
