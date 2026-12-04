@@ -5,6 +5,7 @@ import { sePuedeLanzar, faltan } from '../nucleo/asientos.js';
 import {
   abrirSala, sentarse, levantarse, lanzar, cerrarSalas, expulsar, aprobarPantalla, quitarPantalla, convertirEnPantalla, volverALaSala, cambiarOpcion, phaseOf, haceCuanto,
 } from '../nucleo/salas.js';
+import { Carrusel } from './Carrusel.jsx';
 import { Asientos, Pantallas, BotonConfirmar, Modal, Opciones } from '../nucleo/ui.jsx';
 
 const statusText = (s) => {
@@ -63,19 +64,7 @@ export function Biblioteca({ net, name, online, rooms, onViewing }) {
 
       <section>
         <div class="section-head"><h2>Juegos</h2></div>
-        <div class="games">
-          {FICHAS.map((f) => (
-            <article class="card game" style={{ '--game': f.color }} key={f.id}>
-              <button class="game-open" onClick={() => showInfo(f)}>
-                <h3>{f.titulo}</h3>
-                <p>{f.resumen}</p>
-                <p class="meta"><span>👥 {f.jugadores} jugadores</span><span>⏱ {f.duracion}</span><span class="more">Ver reglas →</span></p>
-              </button>
-              {admin && <button class="btn btn-primary" data-open={f.id} onClick={() => act(abrirSala(net, f))}>Abrir sala</button>}
-            </article>
-          ))}
-          <article class="card game soon"><h3>Próximamente</h3><p>Más juegos de la asociación.</p></article>
-        </div>
+        <Carrusel fichas={FICHAS} admin={admin} onInfo={showInfo} onOpen={(f) => act(abrirSala(net, f))} />
       </section>
 
       {info && (
