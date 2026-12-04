@@ -255,15 +255,44 @@ h2 small, h4 small { color: var(--muted); font-weight: 500; }
 .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--good); flex: none; display: inline-block; }
 .off .dot { background: var(--muted); }
 
-.games, .rooms { display: grid; gap: 14px; }
-.game { border-top: 5px solid var(--game, var(--accent)); }
-.game p { color: var(--muted); margin: 0 0 .5em; }
-.game-open { all: unset; cursor: pointer; display: block; width: 100%; }
-.game-open:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 8px; }
-.game .btn { margin-top: 8px; width: 100%; }
+.rooms { display: grid; gap: 14px; }
+
+/* Carrusel de juegos (coverflow): --k = distancia al centro (0 en el centro), --lado = -1 | 1 */
+.carrusel { --w: min(64vw, 250px); margin: 0 -16px; }
+.carrusel-pista { position: relative; display: flex; gap: 0; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+  padding: 8px calc(50% - var(--w) / 2) 4px; outline: none; -webkit-overflow-scrolling: touch; }
+.carrusel-pista::-webkit-scrollbar { display: none; }
+.slide { --k: 1; --lado: 0; flex: 0 0 var(--w); scroll-snap-align: center; display: flex; flex-direction: column; align-items: center;
+  transform: translateX(calc(var(--lado) * var(--k) * -10%)) scale(calc(1 - var(--k) * .2));
+  opacity: calc(1 - var(--k) * .5); transition: transform .08s linear; z-index: calc(10 - var(--k) * 5); position: relative; }
+.game-open { all: unset; cursor: pointer; display: block; width: 100%; border-radius: 14px; }
+.game-open:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.portada { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 14px; background: var(--bg-2);
+  border: 3px solid var(--game, var(--line)); box-shadow: 0 12px 28px #0009; user-select: none; }
+.portada-generica, .portada-vacia { display: grid; place-items: center; padding: 18px; text-align: center; overflow: hidden;
+  background:
+    repeating-linear-gradient(135deg, transparent 0 14px, color-mix(in srgb, var(--game) 18%, transparent) 14px 28px),
+    radial-gradient(circle at 30% 20%, color-mix(in srgb, var(--game) 70%, var(--card)), var(--bg) 75%); }
+.portada-generica span { font-family: var(--marker); font-size: calc(var(--w) / 9); line-height: 1.15; color: var(--text); hyphens: manual;
+  text-shadow: 0 3px 0 color-mix(in srgb, var(--game) 60%, #000); }
+.portada-vacia { --game: var(--line); border-style: dashed; box-shadow: none; }
+.portada-vacia span { font-family: var(--marker); font-size: 3rem; color: var(--muted); }
+.slide-texto { width: 100%; text-align: center; margin-top: 12px; }
+.slide-texto h3 { margin: 0 0 4px; color: var(--game, var(--text)); }
+.slide-texto .meta { justify-content: center; }
+.slide-resumen { display: none; }
+.slide.activo .slide-resumen { display: block; color: var(--muted); font-size: .92rem; margin: 6px 0 0; }
+.slide-botones { display: flex; gap: 8px; justify-content: center; margin-top: 10px; }
+.slide-botones .btn { flex: 1; }
+.carrusel-nav { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 10px; }
+.flecha { all: unset; cursor: pointer; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%;
+  border: 1px solid var(--line); background: var(--card); font-size: 1.4rem; line-height: 1; }
+.flecha:disabled { opacity: .3; cursor: default; }
+.puntos { display: flex; gap: 6px; }
+.puntos button { all: unset; cursor: pointer; width: 8px; height: 8px; border-radius: 99px; background: var(--line); transition: width .2s; }
+.puntos button.on { width: 22px; background: var(--accent); }
 .meta { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: .88rem; color: var(--muted); }
 .more { color: var(--accent); margin-left: auto; }
-.soon { opacity: .55; border-top-color: var(--line); border-style: dashed; }
 
 .room { border-top: 5px solid var(--line); }
 .room-open { border-top-color: var(--game, var(--accent)); }

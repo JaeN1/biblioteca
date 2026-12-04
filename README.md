@@ -65,6 +65,8 @@ tests/                     reglas (npm run test:rules) y recorrido completo en m
    - `index.jsx`: componente por defecto que recibe `{ net, code, room, uid, secret, ficha, onVolverALaSala }`
      y, opcionalmente, `export function Tablero({ room, ficha, net, code })` para las pantallas (solo datos públicos).
 2. Regístralo en `src/juegos/catalogo.js`.
+3. Portada (opcional) para el carrusel de la biblioteca: deja `portada.jpg` (o `.png` / `.webp`) en la carpeta
+   del juego, en vertical 3:4 (p. ej. 600×800). Se detecta sola al compilar; si no hay, se dibuja una con el título y el color.
 
 Tipos de asiento:
 

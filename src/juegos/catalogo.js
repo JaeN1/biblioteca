@@ -14,6 +14,10 @@ const CARGADORES = {
   'seas-of-strife': () => import('./seas-of-strife/index.jsx'),
 };
 
+// Portadas para el carrusel: basta con dejar `portada.jpg` (o .png / .webp) en la carpeta del juego
+const PORTADAS = import.meta.glob('./*/portada.{jpg,jpeg,png,webp}', { eager: true, query: '?url', import: 'default' });
+export const portadaDe = (id) => Object.entries(PORTADAS).find(([ruta]) => ruta.startsWith(`./${id}/`))?.[1] || null;
+
 // Las salas antiguas no guardaban `game`: eran todas de Triangulación
 export const fichaDe = (id) => FICHAS.find((f) => f.id === (id || 'triangulacion'));
 export const cargarJuego = (id) => CARGADORES[id || 'triangulacion']().then((m) => m.default);
